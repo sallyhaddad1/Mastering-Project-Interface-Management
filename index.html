@@ -1,0 +1,2322 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Mastering Project Interface Management (ADNOC) - v11 (Interactive)</title>
+    
+    <script src="https://cdn.tailwindcss.com"></script>
+    
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;700;800&display=swap" rel="stylesheet">
+    
+    <style>
+        
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #f0f4f8; 
+            overscroll-behavior: none; 
+            margin: 0; 
+        }
+
+        
+        .slide {
+            display: none; 
+            animation: fadeIn 0.4s ease-in-out;
+            height: 100%; 
+            overflow: hidden; 
+        }
+        .slide-visible {
+            display: block; 
+        }
+        .slide-hidden { 
+            display: none !important;
+        }
+
+        
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(15px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        
+        .quiz-option {
+            transition: all 0.2s ease;
+        }
+        .quiz-option.correct {
+            background-color: #d1fae5 !important; 
+            border-color: #10b981 !important; 
+            color: #065f46 !important; 
+            font-weight: 600;
+        }
+        .quiz-option.incorrect {
+            background-color: #fee2e2 !important; 
+            border-color: #ef4444 !important; 
+            color: #991b1b !important; 
+            font-weight: 600;
+        }
+        .quiz-option:disabled:not(.correct):not(.incorrect) {
+            opacity: 0.6; 
+            cursor: not-allowed;
+        }
+         .quiz-option:disabled {
+            cursor: not-allowed;
+         }
+
+        
+        .slide-content-wrapper {
+             
+             height: calc(100% - 4rem - 1px); 
+             overflow-y: auto;
+             padding-bottom: 2rem; 
+        }
+        .slide-content-wrapper::-webkit-scrollbar {
+            width: 8px;
+        }
+        .slide-content-wrapper::-webkit-scrollbar-track {
+            background: #e0e7ff; 
+            border-radius: 10px;
+        }
+        .slide-content-wrapper::-webkit-scrollbar-thumb {
+            background: #4f46e5; 
+            border-radius: 10px;
+        }
+        .slide-content-wrapper::-webkit-scrollbar-thumb:hover {
+            background: #3730a3; 
+        }
+
+        
+         .slide-header {
+             position: sticky;
+             top: -1px; 
+             background-color: rgba(240, 244, 248, 0.95); 
+             backdrop-filter: blur(8px);
+             padding-top: 0.25rem; 
+             padding-bottom: 0.75rem; 
+             z-index: 5; 
+             border-bottom: 1px solid rgba(200, 210, 220, 0.5); 
+         }
+
+         
+        .flowchart-step {
+            transition: all 0.3s ease;
+            cursor: pointer;
+        }
+        .flowchart-step.active {
+            transform: scale(1.05);
+            box-shadow: 0 10px 15px -3px rgba(79, 70, 229, 0.3), 0 4px 6px -4px rgba(79, 70, 229, 0.3); 
+            border-color: #4338ca; 
+        }
+        .flowchart-arrow {
+            color: #64748b; 
+        }
+        #flowchart-description {
+            min-height: 100px; 
+        }
+
+        /* Styles for the new table slides */
+        .resp-table {
+            border-collapse: collapse;
+            width: 100%;
+            font-size: 0.875rem;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.05);
+        }
+        .resp-table th, .resp-table td {
+            border: 1px solid #d1d5db;
+            padding: 0.5rem 0.75rem;
+            text-align: left;
+        }
+        .resp-table th {
+            background-color: #f3f4f6;
+            font-weight: 600;
+            color: #1f2937;
+        }
+        .resp-table td {
+            background-color: #ffffff;
+            color: #374151;
+        }
+        .resp-table .r {
+            font-weight: 700;
+            color: #1d4ed8;
+            text-align: center;
+        }
+        .resp-table .s {
+            font-weight: 500;
+            color: #5e5e5e;
+            text-align: center;
+        }
+
+        /* --- Interactive Example Styles --- */
+        .anim-container {
+            position: relative;
+            font-family: 'Arial', sans-serif;
+            font-weight: bold;
+        }
+        .interactive-btn {
+            transition: all 0.2s ease;
+        }
+        .desc-box {
+            min-height: 80px;
+            transition: all 0.3s ease;
+        }
+
+        /* Flange Misalignment (Slide 18) */
+        .anim-flange-align .flange-a-align, .anim-flange-align .flange-b-align {
+            position: absolute;
+            width: 150px;
+            height: 40px;
+            background: #9ca3af;
+            border-right: 12px solid #4b5563;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-size: 0.8rem;
+            transition: transform 0.5s ease-in-out;
+        }
+        .anim-flange-align .flange-a-align {
+            left: 50%;
+            transform: translateX(-162px); /* 150 + 12 */
+        }
+        .anim-flange-align .flange-b-align {
+            left: 50%;
+            transform: translateX(10px) translateY(25px); /* Initial CLASH state */
+        }
+        /* Solution State */
+        .anim-flange-align.solution-state .flange-b-align {
+            transform: translateX(0) translateY(0);
+        }
+
+
+        /* Flange Rating (Slide 19) */
+        .anim-flange-rating .flange-a-rating, .anim-flange-rating .flange-b-rating {
+            position: absolute;
+            width: 150px;
+            height: 40px;
+            background: #9ca3af;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-size: 0.8rem;
+            transition: all 0.5s ease-in-out;
+        }
+        .anim-flange-rating .flange-a-rating {
+            border-right: 12px solid #4b5563;
+            left: 50%;
+            transform: translateX(-162px); /* 150 + 12 */
+        }
+        .anim-flange-rating .flange-b-rating {
+            border-left: 12px solid #ef4444; /* Red flange for mismatch */
+            left: 50%;
+        }
+        .anim-flange-rating .flange-label {
+            position: absolute;
+            bottom: -25px;
+            font-size: 0.9rem;
+            font-weight: bold;
+            color: #1f2937;
+            background: #fff;
+            padding: 2px 6px;
+            border-radius: 4px;
+            border: 1px solid #d1d5db;
+            transition: all 0.5s ease-in-out;
+        }
+        .anim-flange-rating .flange-a-rating .flange-label { color: #1f2937; }
+        .anim-flange-rating .flange-b-rating .flange-label { color: #b91c1c; } /* Red text */
+        
+        .clash-icon-rating {
+            position: absolute;
+            left: 50%;
+            top: 50%;
+            transform: translate(-50%, -50%);
+            font-size: 2rem;
+            color: #ef4444;
+            opacity: 1; /* Visible by default */
+            transition: all 0.5s ease-in-out;
+            z-index: 10;
+        }
+        /* Solution State */
+        .anim-flange-rating.solution-state .flange-b-rating {
+            border-left: 12px solid #4b5563; /* Match flange A */
+        }
+        .anim-flange-rating.solution-state .flange-b-rating .flange-label {
+            color: #1f2937; /* Normal text */
+        }
+         .anim-flange-rating.solution-state .clash-icon-rating {
+            opacity: 0;
+            transform: translate(-50%, -50%) scale(0.5);
+         }
+
+
+        /* Cable Road (Slide 20) */
+        .anim-cable-road .road-surface {
+            width: 80%;
+            height: 50px;
+            background: #6b7280;
+            color: white;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            position: absolute;
+            top: 60px;
+            z-index: 5;
+            border-radius: 4px;
+        }
+        .anim-cable-road .cable-route {
+            width: 20px;
+            height: 100px;
+            background: #ef4444; /* Red for clash */
+            color: white;
+            font-size: 0.7rem;
+            writing-mode: vertical-rl;
+            text-orientation: mixed;
+            padding: 5px;
+            border-radius: 4px;
+            position: absolute;
+            top: 20px; /* Initial CLASH state */
+            z-index: 1;
+            transition: all 0.5s ease-in-out;
+        }
+        /* Solution State */
+        .anim-cable-road.solution-state .cable-route {
+            top: 120px; /* Move to correct depth */
+            background: #16a34a;
+        }
+
+
+        /* Road Leveling (Slide 21) */
+        .anim-road-level .road-a, .anim-road-level .road-b {
+            width: 45%;
+            height: 60px;
+            background: #6b7280;
+            color: white;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            position: absolute;
+            border-radius: 4px;
+            transition: all 0.5s ease-in-out;
+        }
+        .anim-road-level .road-a {
+            left: 0;
+            top: 50px;
+        }
+        .anim-road-level .road-b {
+            right: 0;
+            top: 90px; /* Initial CLASH state */
+            background: #ef4444;
+        }
+        .anim-road-level .road-label {
+            position: absolute;
+            bottom: -25px;
+            font-size: 0.9rem;
+            color: #1f2937;
+            background: #fff;
+            padding: 2px 6px;
+            border-radius: 4px;
+            border: 1px solid #d1d5db;
+        }
+        /* Solution State */
+        .anim-road-level.solution-state .road-b {
+            top: 50px; /* Align */
+            background: #16a34a;
+        }
+
+
+        /* Pipe Rack Clash (Slide 22) */
+        .anim-pipe-rack .pipe-rack-structure {
+            width: 250px;
+            height: 120px;
+            position: absolute;
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-end;
+        }
+        .anim-pipe-rack .rack-col {
+            width: 20px;
+            height: 100%;
+            background: #a1a1aa;
+        }
+        .anim-pipe-rack .rack-beam {
+            width: 100%;
+            height: 20px;
+            background: #a1a1aa;
+            position: absolute;
+            top: 0;
+            left: 0;
+            display: flex;
+            justify-content: space-evenly;
+            align-items: center;
+        }
+        .anim-pipe-rack .rack-pipe-1, .anim-pipe-rack .rack-pipe-2 {
+            width: 40px;
+            height: 12px;
+            background: #3b82f6;
+            border-radius: 6px;
+            font-size: 0.6rem;
+            color: white;
+            text-align: center;
+            line-height: 12px;
+        }
+        .anim-pipe-rack .clashing-pipe {
+            width: 300px;
+            height: 16px;
+            background: #ef4444;
+            position: absolute;
+            border-radius: 8px;
+            color: white;
+            font-size: 0.7rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 10;
+            top: 50px; /* Initial CLASH state */
+            transition: all 0.5s ease-in-out;
+        }
+        /* Solution State */
+         .anim-pipe-rack.solution-state .clashing-pipe {
+            top: 80px; /* Move to correct pos */
+            background: #16a34a;
+         }
+    </style>
+</head>
+<body class="flex flex-col h-screen">
+
+    
+    
+    <header class="bg-white shadow-md w-full p-4 z-10 flex justify-between items-center flex-shrink-0">
+        <div class="flex items-center min-w-0"> 
+            
+            <div class="w-10 h-10 bg-sky-700 rounded-full flex items-center justify-center flex-shrink-0">
+                <svg class="w-6 h-6 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19.428 15.428a8 8 0 11-14.856 0M12 21a8 8 0 100-16 8 8 0 000 16z"></path></svg>
+            </div>
+            <h1 class="text-lg md:text-2xl font-bold text-sky-900 ml-3 truncate">Mastering Project Interface Management</h1>
+        </div>
+        <div class="text-sm font-medium text-gray-600 flex-shrink-0 ml-2" id="slide-counter">Slide 1 / 52</div>
+    </header>
+
+    
+    
+    <main id="slide-container" class="flex-1 overflow-hidden p-4 md:p-8 lg:p-12 relative bg-gray-100"> 
+        
+        
+        <section id="slide-0" class="slide slide-visible flex flex-col justify-center items-center text-center p-4 bg-gradient-to-br from-sky-100 to-indigo-100"> 
+            <div class="bg-white bg-opacity-90 backdrop-blur-md p-10 md:p-16 rounded-2xl shadow-xl max-w-4xl w-full border border-gray-200"> 
+                <span class="block text-lg font-semibold text-sky-700 uppercase tracking-wider">ADNOC Project Management Training</span>
+                <h2 class="mt-4 text-4xl md:text-6xl font-extrabold text-sky-900">Mastering Project Interface Management</h2>
+                <p class="mt-6 text-xl md:text-2xl text-gray-700">A comprehensive course based on ADNOC standards and practical application from the <strong class="font-bold text-sky-800">Lower Zakum LTDP-1 Project</strong>.</p>
+                <p class="mt-8 text-lg">Click "Next" to begin Session 1.</p>
+            </div>
+        </section>
+
+        
+        <section id="slide-1" class="slide">
+             <h2 class="text-3xl font-bold text-sky-900 mb-6 slide-header">Course Objectives</h2>
+            <div class="slide-content-wrapper bg-white p-8 rounded-lg shadow-lg">
+                <p class="text-xl text-gray-700 mb-6">By the end of this course, you will be able to:</p>
+                 <ul class="list-none space-y-4 text-lg text-gray-700">
+                    <li class="flex items-start p-4 bg-sky-50 rounded-md shadow-sm border-l-4 border-sky-600">
+                        <svg class="w-6 h-6 text-sky-700 mr-3 mt-1 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
+                        <span>Understand <strong class="font-semibold text-sky-800">WHAT</strong> interfaces are and <strong class="font-semibold text-sky-800">WHY</strong> managing them is critical for project success, especially in complex multi-package projects like LZ LTDP-1.</span>
+                    </li>
+                     <li class="flex items-start p-4 bg-sky-50 rounded-md shadow-sm border-l-4 border-sky-600">
+                        <svg class="w-6 h-6 text-sky-700 mr-3 mt-1 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"></path></svg>
+                         <span>Navigate the <strong class="font-semibold text-sky-800">mandatory ADNOC framework</strong> (Standard, Guideline, Templates) and the 5-Level Interface Hierarchy.</span>
+                    </li>
+                     <li class="flex items-start p-4 bg-sky-50 rounded-md shadow-sm border-l-4 border-sky-600">
+                         <svg class="w-6 h-6 text-sky-700 mr-3 mt-1 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0zm6 3a2 2 0 11-4 0 2 2 0 014 0zM7 10a2 2 0 11-4 0 2 2 0 014 0z"></path></svg>
+                         <span>Identify <strong class="font-semibold text-sky-800">WHO</strong> is responsible for what, understanding key roles like the PIL and Contractor Interface Manager.</span>
+                    </li>
+                    <li class="flex items-start p-4 bg-sky-50 rounded-md shadow-sm border-l-4 border-sky-600">
+                        <svg class="w-6 h-6 text-sky-700 mr-3 mt-1 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-6 9l2 2 4-4"></path></svg>
+                         <span>Master <strong class="font-semibold text-sky-800">HOW</strong> to execute the core IM process, including using Interface Agreements (IAs) and Interface Queries (IQs) effectively.</span>
+                    </li>
+                 </ul>
+            </div>
+        </section>
+
+        
+        <section id="slide-2" class="slide">
+             <h2 class="text-3xl font-bold text-sky-900 mb-6 slide-header">Session 1: The Foundations (Approx. 3 Hours)</h2>
+            <div class="slide-content-wrapper bg-white p-8 rounded-lg shadow-lg">
+                <h3 class="text-2xl font-semibold text-sky-800 mb-4">Agenda: The "Why, What, and Who"</h3>
+                <ul class="list-decimal list-inside space-y-4 text-lg text-gray-700">
+                    <li class="p-4 bg-gray-50 rounded-md shadow-sm">
+                        <strong class="font-semibold text-gray-900">Topic 1: Introduction & Strategic Importance (Approx. 90 mins)</strong>
+                        <ul class="list-disc list-inside ml-6 text-base text-gray-600 mt-2 space-y-1">
+                            <li>What is Interface Management (IM)? (ADNOC & Project Definitions)</li>
+                            <li>The Strategic "Why": Cost Growth Data (18% vs 4%)</li>
+                            <li><strong class="text-sky-800 font-semibold">Real-World Examples (Success & Failure)</strong></li>
+                            <li>Case Study: LZ LTDP-1 Project Overview</li>
+                            <li>Video: Conceptual Overview</li>
+                            <li>Knowledge Check Quizzes (x2)</li>
+                        </ul>
+                    </li>
+                    <li class="p-4 bg-gray-50 rounded-md shadow-sm">
+                        <strong class="font-semibold text-gray-900">Topic 2: Core Concepts & Framework (Approx. 45 mins)</strong>
+                        <ul class="list-disc list-inside ml-6 text-base text-gray-600 mt-2 space-y-1">
+                             <li>The ADNOC Guiding Documents (Standard, Guideline, Templates)</li>
+                             <li>Classifying Interfaces (External/Internal, Hard/Soft)</li>
+                             <li><strong class="text-sky-800 font-semibold">New: LZ LTDP-1 Interface Projects & Visual Examples</strong></li>
+                             <li>The 5-Level Interface Hierarchy (Party > Package > IP > IA > IQ)</li>
+                             <li>Knowledge Check Quiz</li>
+                         </ul>
+                    </li>
+                     <li class="p-4 bg-blue-50 rounded-md shadow-sm text-center">
+                         <strong class="font-semibold text-blue-800">-- BREAK (Approx. 15 mins) --</strong>
+                     </li>
+                    <li class="p-4 bg-gray-50 rounded-md shadow-sm">
+                        <strong class="font-semibold text-gray-900">Topic 3: Roles & Responsibilities (Approx. 45 mins)</strong>
+                         <ul class="list-disc list-inside ml-6 text-base text-gray-600 mt-2 space-y-1">
+                             <li>Key ADNOC Roles (Accountability vs. Responsibility)</li>
+                             <li>Focus: The Project Interface Lead (PIL)</li>
+                             <li>Key Contractor Roles (LZ LTDP-1 Specific)</li>
+                             <li>Focus: The Contractor Interface Manager</li>
+                             <li>Scenario: Who does what?</li>
+                             <li>Knowledge Check Quiz</li>
+                         </ul>
+                    </li>
+                </ul>
+            </div>
+        </section>
+
+        
+        <section id="slide-3" class="slide">
+             <h2 class="text-3xl font-bold text-sky-900 mb-6 slide-header">Topic 1: What is Interface Management?</h2>
+            <div class="slide-content-wrapper">
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                    <div class="bg-white p-6 rounded-lg shadow-md">
+                        <h3 class="text-xl font-semibold text-sky-800 mb-3">ADNOC Standard Definition</h3>
+                        <p class="text-gray-700">"Interface management covers the managerial, technical, organisational and stakeholder interfaces within a project and between projects, and includes contractors, suppliers and the project environment."</p>
+                        <span class="block mt-4 text-sm font-medium text-gray-500">Source: AGPM-STD-308</span>
+                    </div>
+                    <div class="bg-white p-6 rounded-lg shadow-md">
+                        <h3 class="text-xl font-semibold text-sky-800 mb-3">Practical Project Definition (LZ LTDP-1)</h3>
+                        <p class="text-gray-700">"Where one party’s scope is interlinked to, and/or operates in conjunction with, a work or service being provided by another party."</p>
+                         <p class="text-gray-600 text-sm mt-2">Examples: tie-ins, technical data, process parameters, software sharing, schedule dependencies, construction sequences, SIMOPS, permits, logistics.</p>
+                        <span class="block mt-4 text-sm font-medium text-gray-500">Source: LZ LTDP-1 Onboarding Manual</span>
+                    </div>
+                </div>
+                <p class="mt-6 text-xl text-center font-light text-gray-800 bg-sky-100 p-6 rounded-lg border-l-4 border-sky-600">In essence, IM is the <strong class="font-semibold">formal and systematic process</strong> of managing <strong class="font-semibold">all points of connection</strong> (physical, technical, informational, procedural, and organizational) between all parties involved in a project to ensure alignment, prevent gaps, avoid overlaps, and mitigate risks.</p>
+            </div>
+        </section>
+
+        
+        <section id="slide-4" class="slide">
+             <h2 class="text-3xl font-bold text-sky-900 mb-6 slide-header">Topic 1: The Strategic Importance (The "Why")</h2>
+            <div class="slide-content-wrapper">
+                <div class="flex flex-col lg:flex-row gap-6">
+                    <div class="flex-1 bg-white p-6 rounded-lg shadow-md border-t-4 border-red-500">
+                        <h3 class="text-2xl font-bold text-red-700 mb-3">The Risk: WITHOUT Formal IM</h3>
+                        <p class="text-4xl font-extrabold text-red-600">18%</p>
+                        <p class="text-lg font-semibold text-gray-700">Average Project Cost Growth</p>
+                        <p class="mt-4 text-gray-600 font-medium">Common Consequences:</p>
+                        <ul class="list-disc list-inside mt-2 space-y-1 text-gray-600 text-sm">
+                            <li><strong class="text-red-600">Scope Gaps:</strong> Work missed entirely.</li>
+                            <li><strong class="text-red-600">Scope Overlaps:</strong> Work duplicated = wasted effort/cost.</li>
+                            <li><strong class="text-red-600">Costly Rework:</strong> Fixing clashes found late in construction.</li>
+                            <li><strong class="text-red-600">Schedule Delays:</strong> Waiting for information or fixing problems.</li>
+                            <li><strong class="text-red-600">Technical Failures:</strong> Mismatched systems or specifications.</li>
+                            <li><strong class="text-red-600">Disputes & Claims:</strong> Arguments over responsibility.</li>
+                        </ul>
+                    </div>
+                    <div class="flex-1 bg-white p-6 rounded-lg shadow-md border-t-4 border-green-500">
+                        <h3 class="text-2xl font-bold text-green-700 mb-3">The Reward: WITH Formal IM</h3>
+                        <p class="text-4xl font-extrabold text-green-600">4%</p>
+                        <p class="text-lg font-semibold text-gray-700">Average Project Cost Growth</p>
+                         <p class="mt-4 text-gray-600 font-medium">Key Benefits:</p>
+                         <ul class="list-disc list-inside mt-2 space-y-1 text-gray-600 text-sm">
+                            <li><strong class="text-green-600">Alignment:</strong> Ensures everyone is working together.</li>
+                            <li><strong class="text-green-600">Clarity:</strong> Defines responsibilities clearly.</li>
+                            <li><strong class="text-green-600">Accountability:</strong> Creates a traceable record of agreements.</li>
+                            <li><strong class="text-green-600">Risk Mitigation:</strong> Identifies and resolves issues early.</li>
+                            <li><strong class="text-green-600">Predictability:</strong> Leads to better cost and schedule outcomes.</li>
+                             <li><strong class="text-green-600">Technical Integrity:</strong> Guarantees systems work together.</li>
+                         </ul>
+                    </div>
+                </div>
+                <p class="mt-6 text-sm text-center font-medium text-gray-500">Source: Construction Industry Institute (CII) data, as cited in the LZ LTDP-1 Onboarding Manual.</p>
+                 <p class="mt-4 text-lg text-center font-semibold text-sky-800">Effective IM isn't just good practice; it's essential for delivering complex projects like LZ LTDP-1 successfully.</p>
+            </div>
+        </section>
+
+        
+        <section id="slide-5" class="slide">
+             <h2 class="text-3xl font-bold text-sky-900 mb-6 slide-header">Topic 1: Real World Example - Success Story</h2>
+            <div class="slide-content-wrapper bg-white p-8 rounded-lg shadow-lg">
+                <h3 class="text-2xl font-semibold text-green-700 mb-4">Success: The Channel Tunnel ("Chunnel")</h3>
+                <div class="flex flex-col md:flex-row gap-6">
+                    <div class="flex-1">
+                                                 <p class="text-lg text-gray-700 mb-4">One of the largest privately financed infrastructure projects, connecting the UK and France via undersea tunnels.</p>
+                         <p class="text-base text-gray-600 mb-4">Involved multiple governments, dozens of major contractors, complex financing, and groundbreaking engineering across national borders.</p>
+                    </div>
+                    <div class="flex-1 bg-green-50 border-l-4 border-green-600 p-6 rounded-r-lg">
+                        <h4 class="text-lg font-semibold text-green-800 mb-2">Interface Management Highlights:</h4>
+                        <ul class="list-disc list-inside space-y-1 text-sm text-gray-700">
+                             <li><strong class="font-semibold">Bi-national Coordination:</strong> Extensive protocols for managing interfaces between British and French teams, regulations, and work practices.</li>
+                             <li><strong class="font-semibold">Consortium Management:</strong> Clear definition of responsibilities and interfaces between the multiple construction consortia.</li>
+                             <li><strong class="font-semibold">Technical Alignment:</strong> Rigorous management of technical specifications for tunneling equipment, rail systems, safety systems across both sides.</li>
+                             <li><strong class="font-semibold">Stakeholder Engagement:</strong> Continuous communication and agreement with governments, financiers, and transport authorities.</li>
+                         </ul>
+                         <p class="mt-4 text-base font-semibold text-green-800">Despite challenges, the project was completed, demonstrating that highly complex interfaces can be managed with strong governance and process.</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+         
+        <section id="slide-6" class="slide">
+             <h2 class="text-3xl font-bold text-sky-900 mb-6 slide-header">Topic 1: Real World Example - Success Story</h2>
+            <div class="slide-content-wrapper bg-white p-8 rounded-lg shadow-lg">
+                <h3 class="text-2xl font-semibold text-green-700 mb-4">Success: London Heathrow Terminal 5 (T5)</h3>
+                <div class="flex flex-col md:flex-row gap-6">
+                    <div class="flex-1">
+                                                <p class="text-lg text-gray-700 mb-4">A massive and complex airport terminal project involving numerous contractors, sophisticated baggage handling systems, rail links, and integration with existing airport operations.</p>
+                    </div>
+                    <div class="flex-1 bg-green-50 border-l-4 border-green-600 p-6 rounded-r-lg">
+                        <h4 class="text-lg font-semibold text-green-800 mb-2">Interface Management Highlights:</h4>
+                        <ul class="list-disc list-inside space-y-1 text-sm text-gray-700">
+                             <li><strong class="font-semibold">Integrated Project Team:</strong> Client (BAA) established a highly collaborative environment, breaking down traditional contractor silos.</li>
+                             <li><strong class="font-semibold">Systems Integration Focus:</strong> Dedicated teams managed the complex interfaces between building structures, IT systems, baggage systems, security, and transport links.</li>
+                             <li><strong class="font-semibold">Risk-Based Approach:</strong> Interfaces were identified early, risks assessed, and mitigation plans proactively managed.</li>
+                             <li><strong class="font-semibold">Common Data Environment:</strong> Use of shared digital tools facilitated information exchange and coordination.</li>
+                         </ul>
+                          <p class="mt-4 text-base font-semibold text-green-800">While the initial opening had operational issues (related to user training/familiarisation, not core construction interfaces), the construction phase itself was considered a major success in managing complexity, largely attributed to the robust interface and risk management processes.</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+         
+        <section id="slide-7" class="slide">
+             <h2 class="text-3xl font-bold text-sky-900 mb-6 slide-header">Topic 1: Real World Example - Cautionary Tale</h2>
+            <div class="slide-content-wrapper bg-white p-8 rounded-lg shadow-lg">
+                <h3 class="text-2xl font-semibold text-red-700 mb-4">Failure: Berlin Brandenburg Airport (BER)</h3>
+                 <div class="flex flex-col md:flex-row gap-6">
+                    <div class="flex-1">
+                                                 <p class="text-lg text-gray-700 mb-4">Intended as Berlin's modern, consolidated airport, BER faced nearly a decade of delays and massive cost overruns (billions of Euros) before finally opening.</p>
+                    </div>
+                    <div class="flex-1 bg-red-50 border-l-4 border-red-600 p-6 rounded-r-lg">
+                        <h4 class="text-lg font-semibold text-red-800 mb-2">Interface Management Failures Included:</h4>
+                        <ul class="list-disc list-inside space-y-1 text-sm text-gray-700">
+                             <li><strong class="font-semibold text-red-600">Poor Planning & Coordination:</strong> Initial planning failed to adequately define interfaces between different systems and contractors.</li>
+                             <li><strong class="font-semibold text-red-600">Complex System Integration Issues:</strong> Major problems arose with integrating the fire safety and smoke extraction systems, involving multiple suppliers and poorly defined responsibilities. Changes by one party impacted others without proper management.</li>
+                             <li><strong class="font-semibold text-red-600">Stakeholder Misalignment:</strong> Conflicts between the airport authority, airlines, contractors, and regulatory bodies were not effectively managed.</li>
+                            <li><strong class="font-semibold text-red-600">Inadequate Change Control:</strong> Numerous design changes were implemented late without fully assessing or managing their impact on interfacing systems and schedules.</li>
+                             <li><strong class="font-semibold text-red-600">Lack of Clear Responsibility:</strong> Blurred lines of responsibility between different contractors and planners led to gaps and finger-pointing.</li>
+                         </ul>
+                         <p class="mt-4 text-base font-semibold text-red-800">BER is a stark example of how neglecting rigorous interface management in a complex project leads directly to catastrophic delays and budget failures.</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        
+        <section id="slide-8" class="slide">
+             <h2 class="text-3xl font-bold text-sky-900 mb-6 slide-header">Topic 1: Case Study: Lower Zakum (LZ) LTDP-1</h2>
+            <div class="slide-content-wrapper bg-white p-8 rounded-lg shadow-lg">
+                <div class="flex flex-col md:flex-row gap-6">
+                    <div class="flex-1">
+                        <h3 class="text-2xl font-semibold text-sky-800 mb-4">Project Overview (Updated)</h3>
+                        <p class="text-lg text-gray-700 mb-4">The LZ LTDP-1 aims to build up and sustain oil production (target <strong class="font-semibold">450 MBD</strong>) through a phased development. Phase 1 involves multiple, concurrent EPC packages:</p>
+                        <ul class="list-decimal list-inside space-y-1 text-gray-700 text-sm md:text-base">
+                            <li>Package 1: Al Omairah Island Construction</li>
+                            <li>Package 2: Al Omairah Topside Facilities</li>
+                            <li>Package 3: Accommodation & Non-Process Buildings</li>
+                            <li>Package 4: Offshore Facilities (Pipelines, WHTs)</li>
+                            <li><strong class="font-bold text-sky-800">Package 5: Das Island Terminal Facilities (Our Focus)</strong></li>
+                            <li>Package 6: Al Omairah Early Works</li>
+                            <li>Package 7: Decommissioning of Existing Facilities</li>
+                            <li class="font-semibold text-sky-700">Package 8: Integration of Existing Subsystem of ZWSC and ZCSC</li>
+                        </ul>
+                         <p class="mt-4 text-base text-gray-600">Each package is executed by a different contractor, creating numerous critical interfaces.</p>
+                    </div>
+                    <div class="flex-1 bg-sky-50 border-l-4 border-sky-600 p-6 rounded-r-lg">
+                        <h3 class="text-2xl font-semibold text-sky-800 mb-4">Our Focus: Package 5</h3>
+                        <p class="text-lg text-gray-700 mb-2"><strong class="font-semibold">Project:</strong> EPC Works for LZ LTDP-1, Package 5</p>
+                        <p class="text-lg text-gray-700 mb-2"><strong class="font-semibold">Location:</strong> Das Island</p>
+                        <p class="text-lg text-gray-700 mb-2"><strong class="font-semibold">Objective:</strong> Implement new terminal facilities (e.g., oil stabilization, storage, export) to handle the sustained <strong class="font-semibold text-sky-900">450 MBD</strong> production rate.</p>
+                        <p class="mt-4 text-lg font-semibold text-red-700">Success hinges on seamless integration with offshore production (Pkg 4), utilities, existing Das facilities, and potentially other packages. Interface Management is the key enabler.</p>
+                    </div>
+                </div>
+                 <span class="block mt-4 text-xs font-medium text-gray-500 text-right">Source: 214119C-000-WI-P5-3B5 (Pkg 5 Interface Requirements)</span>
+                 
+            </div>
+        </section>
+
+        
+        <section id="slide-9" class="slide">
+             <h2 class="text-3xl font-bold text-sky-900 mb-6 slide-header">Topic 1: Video Introduction</h2>
+             
+            <div class="h-full flex flex-col justify-center items-center">
+                <div class="slide-content-wrapper bg-white p-8 rounded-lg shadow-lg text-center max-w-3xl w-full"> 
+                    <h3 class="text-2xl font-semibold text-sky-800 mb-4">What is Project Interface Management?</h3>
+                    <p class="text-lg text-gray-700 mb-6">Let's watch a short video for a high-level conceptual overview.</p>
+                    
+                    
+                    <a href="https://www.youtube.com/watch?v=W5gjKagY7p0" target="_blank" rel="noopener noreferrer" class="bg-sky-700 text-white font-bold py-3 px-6 rounded-lg shadow-lg hover:bg-sky-800 transition-colors text-lg flex items-center justify-center mx-auto">
+                        <svg class="w-6 h-6 mr-2" fill="currentColor" viewBox="0 0 20 20" xmlns="http://www.w3.org/2000/svg"><path d="M10 12a2 2 0 100-4 2 2 0 000 4z"></path><path fill-rule="evenodd" d="M.458 10C1.732 5.943 5.522 3 10 3s8.268 2.943 9.542 7c-1.274 4.057-5.022 7-9.542 7S1.732 14.057.458 10zM14 10a4 4 0 11-8 0 4 4 0 018 0z" clip-rule="evenodd"></path></svg>
+                        Watch Video on YouTube (2 min)
+                    </a>
+                    <p class="text-sm text-gray-500 mt-4">Source: Interface Management in Projects (via YouTube)</p>
+                </div>
+            </div>
+        </section>
+
+        
+        <section id="slide-10" class="slide">
+             <h2 class="text-3xl font-bold text-sky-900 mb-6 slide-header">Topic 1: Knowledge Check</h2>
+            <div class="slide-content-wrapper bg-white p-8 rounded-lg shadow-lg">
+                <h3 class="text-xl font-semibold text-gray-800 mb-4">Question 1 of 2:</h3>
+                <p class="text-lg text-gray-700 mb-6">Based on the CII data presented, implementing a formal Interface Management program is primarily aimed at achieving which strategic project outcome?</p>
+                <div class="quiz-container space-y-3">
+                    <button class="quiz-option w-full text-left p-4 rounded-lg border-2 border-gray-200 bg-gray-50 hover:bg-sky-100" data-correct="false">
+                        A) Guaranteeing early project completion.
+                    </button>
+                    <button class="quiz-option w-full text-left p-4 rounded-lg border-2 border-gray-200 bg-gray-50 hover:bg-sky-100" data-correct="false">
+                        B) Eliminating all project risks entirely.
+                    </button>
+                    <button class="quiz-option w-full text-left p-4 rounded-lg border-2 border-gray-200 bg-gray-50 hover:bg-sky-100" data-correct="true">
+                        C) Achieving more predictable cost outcomes (reducing significant overruns).
+                    </button>
+                    <button class="quiz-option w-full text-left p-4 rounded-lg border-2 border-gray-200 bg-gray-50 hover:bg-sky-100" data-correct="false">
+                        D) Replacing the need for detailed project planning.
+                    </button>
+                    <div class="quiz-feedback mt-6 text-lg font-semibold"></div>
+                </div>
+            </div>
+        </section>
+        
+        
+        <section id="slide-11" class="slide">
+             <h2 class="text-3xl font-bold text-sky-900 mb-6 slide-header">Topic 1: Knowledge Check</h2>
+            <div class="slide-content-wrapper bg-white p-8 rounded-lg shadow-lg">
+                <h3 class="text-xl font-semibold text-gray-800 mb-4">Question 2 of 2:</h3>
+                <p class="text-lg text-gray-700 mb-6">The significant delays and cost overruns at Berlin Brandenburg Airport (BER) were partly attributed to failures in managing the complex interfaces related to which critical system?</p>
+                <div class="quiz-container space-y-3">
+                    <button class="quiz-option w-full text-left p-4 rounded-lg border-2 border-gray-200 bg-gray-50 hover:bg-sky-100" data-correct="false">
+                        A) Baggage Handling System
+                    </button>
+                    <button class="quiz-option w-full text-left p-4 rounded-lg border-2 border-gray-200 bg-gray-50 hover:bg-sky-100" data-correct="true">
+                        B) Fire Safety & Smoke Extraction Systems
+                    </button>
+                    <button class="quiz-option w-full text-left p-4 rounded-lg border-2 border-gray-200 bg-gray-50 hover:bg-sky-100" data-correct="false">
+                        C) Runway Pavement Design
+                    </button>
+                    <button class="quiz-option w-full text-left p-4 rounded-lg border-2 border-gray-200 bg-gray-50 hover:bg-sky-100" data-correct="false">
+                        D) Air Traffic Control Software
+                    </button>
+                    <div class="quiz-feedback mt-6 text-lg font-semibold"></div>
+                </div>
+            </div>
+        </section>
+
+        
+        <section id="slide-12" class="slide">
+             <h2 class="text-3xl font-bold text-sky-900 mb-6 slide-header">Topic 2: The ADNOC Guiding Documents</h2>
+            <div class="slide-content-wrapper">
+                <p class="text-lg text-gray-700 mb-6">Our IM process is governed by a clear, mandatory set of ADNOC Integrated Project Management System (IPMS) documents:</p>
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+                    <div class="bg-white p-6 rounded-lg shadow-md border-t-4 border-sky-800 flex flex-col"> 
+                        <h3 class="text-xl font-semibold text-sky-900 mb-2">AGPM-STD-308</h3>
+                        <h4 class="text-lg font-bold text-sky-700">The Standard</h4>
+                        <p class="mt-3 text-gray-600 flex-grow">The <strong class="font-semibold">"What."</strong> Sets the <strong class="font-semibold text-red-700">minimum mandatory requirements</strong> for IM on all GVAP Class 1, 2, & 3 projects.</p>
+                    </div>
+                    <div class="bg-white p-6 rounded-lg shadow-md border-t-4 border-sky-600 flex flex-col"> 
+                        <h3 class="text-xl font-semibold text-sky-900 mb-2">AGPM-GDL-308A</h3>
+                        <h4 class="text-lg font-bold text-sky-700">The Guideline</h4>
+                        <p class="mt-3 text-gray-600 flex-grow">The <strong class="font-semibold">"How."</strong> Details the recommended *process* and activities to follow to meet the standard's requirements effectively.</p>
+                    </div>
+                    <div class="bg-white p-6 rounded-lg shadow-md border-t-4 border-sky-400 flex flex-col"> 
+                        <h3 class="text-xl font-semibold text-sky-900 mb-2">AGPM-TMP-308A</h3>
+                        <h4 class="text-lg font-bold text-sky-700">The Templates</h4>
+                        <p class="mt-3 text-gray-600 flex-grow">The <strong class="font-semibold">"Tools."</strong> Provides the official, standardized templates required, such as the <strong class="font-semibold">Interface Register</strong> and <strong class="font-semibold">Scope Split</strong> format.</p>
+                    </div>
+                </div>
+                 <p class="mt-6 text-center text-lg font-semibold text-gray-800 bg-yellow-100 p-4 rounded border-l-4 border-yellow-500">Compliance with the Standard (STD-308) is <strong class="text-red-700">mandatory</strong>. The Guideline (GDL-308A) shows you how.</p>
+            </div>
+        </section>
+
+        
+        <section id="slide-13" class="slide">
+             <h2 class="text-3xl font-bold text-sky-900 mb-6 slide-header">Topic 2: Classifying Interfaces (LZ LTDP-1)</h2>
+            <div class="slide-content-wrapper">
+                <p class="text-lg text-gray-700 mb-6">These classifications help identify and manage interfaces effectively (Source: GDL-308A & LZ Pkg 5 Requirements):</p>
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                    
+                    <div class="bg-white p-6 rounded-lg shadow-md">
+                        <h3 class="text-xl font-semibold text-sky-800 mb-3 flex items-center">
+                            <svg class="w-6 h-6 mr-2 text-sky-600" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0zm6 3a2 2 0 11-4 0 2 2 0 014 0zM7 10a2 2 0 11-4 0 2 2 0 014 0z"></path></svg>
+                            1. By Parties Involved
+                        </h3>
+                        <div class="space-y-4 mt-2">
+                            <div>
+                                <h4 class="text-lg font-semibold text-gray-800">External Interfaces</h4>
+                                <p class="text-gray-600">Occur at the <strong class="font-semibold">boundary</strong> of our contract scope (Package 5).</p>
+                                <p class="text-sm text-gray-500 ml-4">Specific Examples:</p>
+                                <ul class="list-disc list-inside ml-8 text-sm text-gray-500">
+                                     <li>Package 5 <strong class="text-sky-700">&lt;--&gt;</strong> Package 4 (Offshore)</li>
+                                     <li>Package 5 <strong class="text-sky-700">&lt;--&gt;</strong> <strong class="font-semibold">Lightning Power Project</strong></li>
+                                     <li>Package 5 <strong class="text-sky-700">&lt;--&gt;</strong> <strong class="font-semibold">US LTDP-2 Project</strong></li>
+                                     <li>Package 5 <strong class="text-sky-700">&lt;--&gt;</strong> <strong class="font-semibold">Instrument Air Replacement Project</strong></li>
+                                     <li>Package 5 <strong class="text-sky-700">&lt;--&gt;</strong> THIRD PARTIES (ADNOC Offshore, ADNOC Gas)</li>
+                                     <li>Package 5 <strong class="text-sky-700">&lt;--&gt;</strong> Authorities (EAD, Abu Dhabi Ports)</li>
+                                 </ul>
+                            </div>
+                            <div>
+                                <h4 class="text-lg font-semibold text-gray-800">Internal Interfaces</h4>
+                                <p class="text-gray-600">Occur <strong class="font-semibold">within</strong> our own contract scope (Package 5).</p>
+                                 <p class="text-sm text-gray-500 ml-4">Examples:</p>
+                                <ul class="list-disc list-inside ml-8 text-sm text-gray-500">
+                                    <li>Pkg 5 Contractor <strong class="text-blue-700">&lt;--&gt;</strong> Pkg 5 Engineering Subcontractor</li>
+                                    <li>Pkg 5 Contractor <strong class="text-blue-700">&lt;--&gt;</strong> Pkg 5 Equipment Vendors (e.g., Compressor)</li>
+                                 </ul>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="bg-white p-6 rounded-lg shadow-md">
+                        <h3 class="text-xl font-semibold text-sky-800 mb-3 flex items-center">
+                             <svg class="w-6 h-6 mr-2 text-sky-600" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z"></path><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 11a3 3 0 11-6 0 3 3 0 016 0z"></path></svg>
+                            2. By Nature of Interface
+                        </h3>
+                        <div class="space-y-4 mt-2">
+                            <div>
+                                <h4 class="text-lg font-semibold text-gray-800">Hard (Physical) Interfaces</h4>
+                                <p class="text-gray-600">Tangible, physical connection points identified by <strong class="font-semibold">coordinates and elevation</strong>.</p>
+                                <p class="text-sm text-gray-500 ml-4">Examples:</p>
+                                 <ul class="list-disc list-inside ml-8 text-sm text-gray-500">
+                                     <li>Piping / Pipeline Tie-ins (Flanges)</li>
+                                     <li>Power / Control / Telecom Cable Connections</li>
+                                     <li>Foundation interfaces</li>
+                                 </ul>
+                            </div>
+                            <div>
+                                <h4 class="text-lg font-semibold text-gray-800">Soft (Technical / Information) Interfaces</h4>
+                                <p class="text-gray-600">Non-physical exchanges of <strong class="font-semibold">data, information, studies, or criteria</strong>.</p>
+                                <p class="text-sm text-gray-500 ml-4">Examples:</p>
+                                 <ul class="list-disc list-inside ml-8 text-sm text-gray-500">
+                                     <li>Process Data (P, T, Flow, Composition)</li>
+                                     <li>Electrical Load Data / Network Studies</li>
+                                     <li>Control System Philosophy / Logic / Signals</li>
+                                     <li>Schedule milestone dates / dependencies</li>
+                                 </ul>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <span class="block mt-4 text-xs font-medium text-gray-500 text-right">Source: 214119C-000-WI-P5-3B5 (Pkg 5 Interface Requirements)</span>
+            </div>
+        </section>
+
+        
+        <section id="slide-14" class="slide">
+             <h2 class="text-3xl font-bold text-sky-900 mb-6 slide-header">Topic 2: LZ LTDP-1 Interface Projects (Das Island)</h2>
+            <div class="slide-content-wrapper bg-white p-8 rounded-lg shadow-lg">
+                <p class="text-lg text-gray-700 mb-6">This shows the complexity on Das Island. Package 5 must interface with <strong class="font-semibold">all other active projects</strong>. This is not a complete list:</p>
+                
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-x-6 gap-y-2">
+                    <ul class="list-disc list-inside space-y-1 text-gray-700 text-sm">
+                        <li>NASR FULL FIELD DEVELOPMENT</li>
+                        <li>Bu-Haseer Full Field Development</li>
+                        <li>CRITICAL PIPING REPLACEMENT</li>
+                        <li>FIEP - FACILITIES INTEGRITY</li>
+                        <li>COS TANKS INLET PIPING UPGRADE</li>
+                        <li>Metering System Improvement</li>
+                        <li>AUTOMATIC FIRE SUPPRESSANT SYSTEM</li>
+                        <li>LTDP - Crude Oil Storage Tanks</li>
+                    </ul>
+                    <ul class="list-disc list-inside space-y-1 text-gray-700 text-sm">
+                        <li>Project Lightning (BOOT)</li>
+                        <li>Project Lightning-EPC for Grid Power</li>
+                        <li>IGDE2 (ADNOC LNG Scheme)</li>
+                        <li>NASR 100MBD Adequacy studies</li>
+                        <li>FEED FOR PAGA SYSTEM AT DAS</li>
+                        <li>AIR EMISSION MONITORING SYSTEM</li>
+                        <li>Das Flare Rationalization</li>
+                        <li>Umm Shaif LTDP-2</li>
+                    </ul>
+                </div>
+                 <p class="mt-6 text-center text-lg font-semibold text-gray-800 bg-yellow-100 p-4 rounded border-l-4 border-yellow-500">The Contractor (Package 5) is responsible for coordinating with all these projects to avoid design and constructability problems.</p>
+                 <span class="block mt-4 text-xs font-medium text-gray-500 text-right">Source: 214119C-000-WI-P5-3B5 (Pkg 5 Interface Requirements)</span>
+            </div>
+        </section>
+
+        
+        <section id="slide-15" class="slide">
+             <h2 class="text-3xl font-bold text-sky-900 mb-6 slide-header">Topic 2: Visual Example 1: Pipeline Interface (Pkg 2 vs 4)</h2>
+            <div class="slide-content-wrapper bg-white p-8 rounded-lg shadow-lg">
+                <p class="text-lg text-gray-700 mb-4">This table from the "Package Scope Split" shows the handover at the East Riser Platform bridge. Note the clear split of duties:</p>
+                <ul class="list-disc list-inside mb-4 text-gray-700">
+                    <li><strong class="font-bold text-blue-700">R = Responsible:</strong> The party who *performs* the work.</li>
+                    <li><strong class="font-bold text-gray-600">S = Support:</strong> The party who *assists* or provides input.</li>
+                </ul>
+                <div class="overflow-x-auto">
+                    <table class="resp-table">
+                        <thead>
+                            <tr>
+                                <th>SL.</th>
+                                <th>Interface Description (at East Riser Bridge)</th>
+                                <th>Eng. (Pkg 2)</th>
+                                <th>Eng. (Pkg 4)</th>
+                                <th>Proc. (Pkg 2)</th>
+                                <th>Proc. (Pkg 4)</th>
+                                <th>Const. (Pkg 2)</th>
+                                <th>Const. (Pkg 4)</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td>17</td>
+                                <td>All Piping/Pipeline from end of bridge to Al Omairah Island</td>
+                                <td class="r">R</td>
+                                <td class="s">S</td>
+                                <td class="r">R</td>
+                                <td class="s">S</td>
+                                <td class="r">R</td>
+                                <td class="s">S</td>
+                            </tr>
+                            <tr>
+                                t<td>18</td>
+                                <td>All Piping/Tie-in welding at East Riser Bridge</td>
+                                <td class="s">S</td>
+                                <td class="r">R</td>
+                                <td class="s">S</td>
+                                <td class="r">R</td>
+                                <td class="s">S</td>
+                                <td class="r">R</td>
+                            </tr>
+                            <tr>
+                                <td>19</td>
+                                <td>East Riser Platform and East Riser Bridge</td>
+                                <td class="s">S</td>
+                                <td class="r">R</td>
+                                <td class="s">S</td>
+                                <td class="r">R</td>
+                                <td class="s">S</td>
+                                <td class="r">R</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+                 <span class="block mt-4 text-xs font-medium text-gray-500 text-right">Source: 214119C-000-WI-P5-3B5 (Attachment 1)</span>
+            </div>
+        </section>
+
+        
+        <section id="slide-16" class="slide">
+             <h2 class="text-3xl font-bold text-sky-900 mb-6 slide-header">Topic 2: Visual Example 2: Cable Interface (Pkg 2 vs 4)</h2>
+            <div class="slide-content-wrapper bg-white p-8 rounded-lg shadow-lg">
+                <p class="text-lg text-gray-700 mb-4">This example shows the interface for the 132kV Subsea Composite Cable, again splitting <strong class="font-bold text-blue-700">Responsible (R)</strong> and <strong class="font-bold text-gray-600">Support (S)</strong> roles.</p>
+
+                <div class="overflow-x-auto">
+                    <table class="resp-table">
+                        <thead>
+                            <tr>
+                                <th>SL.</th>
+                                <th>Interface Description (at East Riser Platform)</th>
+                                <th>Eng. (Pkg 2)</th>
+                                <th>Eng. (Pkg 4)</th>
+                                <th>Proc. (Pkg 2)</th>
+                                <th>Proc. (Pkg 4)</th>
+                                <th>Const. (Pkg 2)</th>
+                                <th>Const. (Pkg 4)</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td>1</td>
+                                <td>132kV Subsea Composite Cable from AGI to ERP</td>
+                                <td class="s">S</td>
+                                <td class="r">R</td>
+                                <td class="s">S</td>
+                                <td class="r">R</td>
+                                <td class="s">S</td>
+                                <td class="r">R</td>
+                            </tr>
+                            <tr>
+                                <td>4</td>
+                                <td>132kV Cable Splicing (including kit) at ERP</td>
+                                <td class="s">S</td>
+                                <td class="r">R</td>
+                                <td class="s">S</td>
+                                <td class="r">R</td>
+                                <td class="s">S</td>
+                                <td class="r">R</td>
+                            </tr>
+                            <tr>
+                                <td>5</td>
+                                <td>132kV Cable Land Routing from ERP Splice to Substation</td>
+                                <td class="r">R</td>
+                                <td class="s">S</td>
+                                <td class="r">R</td>
+                                <td class="s">S</td>
+                                <td class="r">R</td>
+                                <td class="s">S</td>
+                            </tr>
+                            <tr>
+                                <td>6</td>
+                                <td>FOC Cable Land Routing from ERP to LER/IFCC</td>
+                                <td class="r">R</td>
+                                <td class="s">S</td>
+                                <td class="r">R</td>
+                                <td class="s">S</td>
+                                <td class="r">R</td>
+                                <td class="s">S</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+                <p class="mt-4 text-sm text-gray-700">Note how Package 4 is <strong class="text-blue-700">Responsible</strong> for the subsea portion, while Package 2 is <strong class="text-blue-700">Responsible</strong> for the land portion.</p>
+                 <span class="block mt-4 text-xs font-medium text-gray-500 text-right">Source: 214119C-000-WI-P5-3B5 (Attachment 1)</span>
+            </div>
+        </section>
+
+        
+        <section id="slide-17" class="slide">
+             <h2 class="text-3xl font-bold text-sky-900 mb-6 slide-header">Topic 2: Visual Example 3: Flare System Interface (Pkg 2 vs 4)</h2>
+            <div class="slide-content-wrapper bg-white p-8 rounded-lg shadow-lg">
+                <p class="text-lg text-gray-700 mb-4">This example for the Flare System shows how Package 4 is <strong class="font-bold text-blue-700">Responsible (R)</strong> for the main flare towers and bridge, while Package 2 is <strong class="font-bold text-blue-700">Responsible (R)</strong> for the piping *to* the bridge.</p>
+
+                <div class="overflow-x-auto">
+                    <table class="resp-table">
+                        <thead>
+                            <tr>
+                                <th>SL.</th>
+                                <th>Interface Description (at Flare Bridge)</th>
+                                <th>Eng. (Pkg 2)</th>
+                                <th>Eng. (Pkg 4)</th>
+                                <th>Proc. (Pkg 2)</th>
+                                <th>Proc. (Pkg 4)</th>
+                                <th>Const. (Pkg 2)</th>
+                                <th>Const. (Pkg 4)</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td>1</td>
+                                <td>20" Flare Header from Flare Bridge to Flare Tower-1</td>
+                                <td class="s">S</td>
+                                <td class="r">R</td>
+                                <td class="s">S</td>
+                                <td class="r">R</td>
+                                <td class="s">S</td>
+                                <td class="r">R</td>
+                            </tr>
+                            <tr>
+                                <td>6</td>
+                                <td>36" HP Flare Header TO Flare Bridge</td>
+                                <td class="r">R</td>
+                                <td class="s">S</td>
+                                <td class="r">R</td>
+                                <td class="s">S</td>
+                                <td class="r">R</td>
+                                <td class="s">S</td>
+                            </tr>
+                             <tr>
+                                <td>9</td>
+                                <td>Flare Bridge Structural Steel Support and Foundation</td>
+                                <td class="r">R</td>
+                                <td class="s">S</td>
+                                <td class="r">R</td>
+                                <td class="s">S</td>
+                                <td class="r">R</td>
+                                <td class="s">S</td>
+                            </tr>
+                            <tr>
+                                <td>11</td>
+                                <td>Flare Ignition Panel and Propane Skid</td>
+                                 <td class="s">S</td>
+                                <td class="r">R</td>
+                                <td class="s">S</td>
+                                <td class="r">R</td>
+                                <td class="s">S</td>
+                                <td class="r">R</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+                 <span class="block mt-4 text-xs font-medium text-gray-500 text-right">Source: 214119C-000-WI-P5-3B5 (Attachment 1)</span>
+            </div>
+        </section>
+
+        
+        <section id="slide-18" class="slide">
+             <h2 class="text-3xl font-bold text-sky-900 mb-6 slide-header">Topic 2: Common Issue 1: Flange Misalignment (Physical)</h2>
+            <div class="slide-content-wrapper bg-white p-8 rounded-lg shadow-lg">
+                <h3 class="text-xl font-semibold text-gray-800 mb-4">What it is:</h3>
+                <p class="text-lg text-gray-700 mb-6">The flange from Contractor A (e.g., Pkg 4 pipeline) does not physically align (in X, Y, or Z axis) with the flange from Contractor B (e.g., Pkg 5 piping) at the defined Battery Limit.</p>
+                
+                <div id="anim-container-18" class="anim-container anim-flange-align bg-gray-100 p-6 rounded-lg border border-gray-300 min-h-[250px] flex justify-center items-center overflow-hidden">
+                    <div class="flange-a-align">
+                        <span>Pkg 4 Pipe</span>
+                    </div>
+                    <div class="flange-b-align">
+                        <span>Pkg 5 Pipe</span>
+                    </div>
+                </div>
+
+                <div class="mt-6 flex space-x-4">
+                    <button id="btn-clash-18" class="interactive-btn w-1/2 bg-red-600 text-white font-bold py-3 px-6 rounded-lg shadow hover:bg-red-700">
+                        Simulate Improper Interface
+                    </button>
+                    <button id="btn-solution-18" class="interactive-btn w-1/2 bg-green-600 text-white font-bold py-3 px-6 rounded-lg shadow hover:bg-green-700">
+                        Show Proper Interface (Solution)
+                    </button>
+                </div>
+                <div id="desc-box-18" class="desc-box mt-4 bg-gray-50 p-4 rounded-lg border border-gray-300 text-lg text-gray-700 font-semibold">
+                    Click a button to see the scenario.
+                </div>
+            </div>
+        </section>
+
+        
+        <section id="slide-19" class="slide">
+             <h2 class="text-3xl font-bold text-sky-900 mb-6 slide-header">Topic 2: Common Issue 2: Flange Rating Mismatch (Technical)</h2>
+            <div class="slide-content-wrapper bg-white p-8 rounded-lg shadow-lg">
+                <h3 class="text-xl font-semibold text-gray-800 mb-4">What it is:</h3>
+                <p class="text-lg text-gray-700 mb-6">Both flanges align perfectly, but they have different technical specifications (e.g., pressure rating, material, or face type) making them incompatible.</p>
+                
+                <div id="anim-container-19" class="anim-container anim-flange-rating bg-gray-100 p-6 rounded-lg border border-gray-300 min-h-[250px] flex justify-center items-center overflow-hidden">
+                    <div class="flange-a-rating">
+                        <span>Pkg 4 Pipe</span>
+                        <div class="flange-label">ASME 150#</div>
+                    </div>
+                    <div class="clash-icon-rating">!!</div>
+                    <div class="flange-b-rating">
+                        <span>Pkg 5 Pipe</span>
+                        <div class="flange-label">ASME 300#</div>
+                    </div>
+                </div>
+
+                <div class="mt-6 flex space-x-4">
+                    <button id="btn-clash-19" class="interactive-btn w-1/2 bg-red-600 text-white font-bold py-3 px-6 rounded-lg shadow hover:bg-red-700">
+                        Simulate Improper Interface
+                    </button>
+                    <button id="btn-solution-19" class="interactive-btn w-1/2 bg-green-600 text-white font-bold py-3 px-6 rounded-lg shadow hover:bg-green-700">
+                        Show Proper Interface (Solution)
+                    </button>
+                </div>
+                <div id="desc-box-19" class="desc-box mt-4 bg-gray-50 p-4 rounded-lg border border-gray-300 text-lg text-gray-700 font-semibold">
+                    Click a button to see the scenario.
+                </div>
+            </div>
+        </section>
+        
+        
+        <section id="slide-20" class="slide">
+             <h2 class="text-3xl font-bold text-sky-900 mb-6 slide-header">Topic 2: Common Issue 3: Cable Routing vs. Road Crossing</h2>
+            <div class="slide-content-wrapper bg-white p-8 rounded-lg shadow-lg">
+                <h3 class="text-xl font-semibold text-gray-800 mb-4">What it is:</h3>
+                <p class="text-lg text-gray-700 mb-6">Contractor A's cable trench/duct bank route is designed to cross an access road, but the design does not match the road's required elevation or load-bearing specification (or was not planned at all).</p>
+                
+                <div id="anim-container-20" class="anim-container anim-cable-road bg-gray-100 p-6 rounded-lg border border-gray-300 min-h-[250px] flex justify-center items-center overflow-hidden relative">
+                    <div class="road-surface">Access Road (Pkg 5)</div>
+                    <div class="cable-route">
+                        <span>Cable Duct (Pkg 4)</span>
+                    </div>
+                </div>
+
+                <div class="mt-6 flex space-x-4">
+                    <button id="btn-clash-20" class="interactive-btn w-1/2 bg-red-600 text-white font-bold py-3 px-6 rounded-lg shadow hover:bg-red-700">
+                        Simulate Improper Interface
+                    </button>
+                    <button id="btn-solution-20" class="interactive-btn w-1/2 bg-green-600 text-white font-bold py-3 px-6 rounded-lg shadow hover:bg-green-700">
+                        Show Proper Interface (Solution)
+                    </button>
+                </div>
+                <div id="desc-box-20" class="desc-box mt-4 bg-gray-50 p-4 rounded-lg border border-gray-300 text-lg text-gray-700 font-semibold">
+                    Click a button to see the scenario.
+                </div>
+            </div>
+        </section>
+
+        
+        <section id="slide-21" class="slide">
+             <h2 class="text-3xl font-bold text-sky-900 mb-6 slide-header">Topic 2: Common Issue 4: Road Leveling Mismatch</h2>
+            <div class="slide-content-wrapper bg-white p-8 rounded-lg shadow-lg">
+                <h3 class="text-xl font-semibold text-gray-800 mb-4">What it is:</h3>
+                <p class="text-lg text-gray-700 mb-6">Contractor A (e.g., Pkg 5) builds their site access road to one "Final Grade Elevation", while Contractor B (e.g., Pkg 3) builds their adjoining road to a different elevation.</p>
+                
+                <div id="anim-container-21" class="anim-container anim-road-level bg-gray-100 p-6 rounded-lg border border-gray-300 min-h-[250px] flex justify-center items-center overflow-hidden relative">
+                    <div class="road-a">
+                        <span>Pkg 5 Road</span>
+                        <div class="road-label">EL: +2.50m</div>
+                    </div>
+                    <div class="road-b">
+                        <span>Pkg 3 Road</span>
+                        <div class="road-label">EL: +2.20m</div>
+                    </div>
+                </div>
+
+                <div class="mt-6 flex space-x-4">
+                    <button id="btn-clash-21" class="interactive-btn w-1/2 bg-red-600 text-white font-bold py-3 px-6 rounded-lg shadow hover:bg-red-700">
+                        Simulate Improper Interface
+                    </button>
+                    <button id="btn-solution-21" class="interactive-btn w-1/2 bg-green-600 text-white font-bold py-3 px-6 rounded-lg shadow hover:bg-green-700">
+                        Show Proper Interface (Solution)
+                    </button>
+                </div>
+                <div id="desc-box-21" class="desc-box mt-4 bg-gray-50 p-4 rounded-lg border border-gray-300 text-lg text-gray-700 font-semibold">
+                    Click a button to see the scenario.
+                </div>
+            </div>
+        </section>
+
+        
+        <section id="slide-22" class="slide">
+             <h2 class="text-3xl font-bold text-sky-900 mb-6 slide-header">Topic 2: Common Issue 5: Pipe Rack Clashes</h2>
+            <div class="slide-content-wrapper bg-white p-8 rounded-lg shadow-lg">
+                <h3 class="text-xl font-semibold text-gray-800 mb-4">What it is:</h3>
+                <p class="text-lg text-gray-700 mb-6">Contractor A (Pkg 5) designs and builds a pipe rack. Contractor B (Pkg 4) needs to route a new pipeline that clashes with a column or an existing pipe on Contractor A's rack.</p>
+                
+                <div id="anim-container-22" class="anim-container anim-pipe-rack bg-gray-100 p-6 rounded-lg border border-gray-300 min-h-[250px] flex justify-center items-center overflow-hidden relative">
+                    <div class="pipe-rack-structure">
+                        <div class="rack-col"></div>
+                        <div class="rack-beam">
+                            <div class="rack-pipe-1">Pipe (Pkg 5)</div>
+                            <div class="rack-pipe-2">Pipe (Pkg 5)</div>
+                        </div>
+                        <div class="rack-col"></div>
+                    </div>
+                    <div class="clashing-pipe">
+                        <span>New Pipe (Pkg 4)</span>
+                    </div>
+                </div>
+
+                <div class="mt-6 flex space-x-4">
+                    <button id="btn-clash-22" class="interactive-btn w-1/2 bg-red-600 text-white font-bold py-3 px-6 rounded-lg shadow hover:bg-red-700">
+                        Simulate Improper Interface
+                    </button>
+                    <button id="btn-solution-22" class="interactive-btn w-1/2 bg-green-600 text-white font-bold py-3 px-6 rounded-lg shadow hover:bg-green-700">
+                        Show Proper Interface (Solution)
+                    </button>
+                </div>
+                <div id="desc-box-22" class="desc-box mt-4 bg-gray-50 p-4 rounded-lg border border-gray-300 text-lg text-gray-700 font-semibold">
+                    Click a button to see the scenario.
+                </div>
+            </div>
+        </section>
+
+     
+        
+        <section id="slide-24" class="slide">
+             <h2 class="text-3xl font-bold text-sky-900 mb-6 slide-header">Topic 2: The Core Framework: 5-Level Hierarchy</h2>
+            <div class="slide-content-wrapper">
+                <p class="text-lg text-gray-700 mb-6">This hierarchy (from AGPM-STD-308 & GDL-308A) structures all IM work. Understanding it is crucial.</p>
+                <div class="bg-white p-8 rounded-lg shadow-lg">
+                    <div class="space-y-4">
+                        
+                        <div class="p-4 bg-sky-800 text-white rounded-lg shadow relative">
+                            <span class="absolute top-2 right-3 text-4xl font-black opacity-20">1</span>
+                            <h3 class="text-2xl font-bold">Interface Party</h3>
+                            <p class="text-sky-100 mt-1">The stakeholders involved (e.g., ADNOC, Pkg 5 Contractor, Pkg 4 Contractor, Authority). Divided into <strong class="font-semibold">Lead</strong> (identifies IP) and <strong class="font-semibold">Support</strong> (provides data, agrees).</p>
+                        </div>
+                        
+                        <div class="flex justify-center my-2">
+                            <svg class="w-8 h-8 text-sky-600 animate-bounce" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 14l-7 7m0 0l-7-7m7 7V3"></path></svg> 
+                        </div>
+
+                        
+                        <div class="p-4 bg-sky-700 text-white rounded-lg shadow relative">
+                             <span class="absolute top-2 right-3 text-4xl font-black opacity-20">2</span>
+                            <h3 class="text-2xl font-bold">Scope Package</h3>
+                            <p class="text-sky-100 mt-1">Defines boundaries and high-level responsibilities. Includes:</p>
+                             <ul class="list-disc list-inside ml-4 text-sm text-sky-100">
+                                 <li><strong class="font-semibold">Scope Split (SS):</strong> Responsibility matrix (like the examples shown).</li>
+                                 <li><strong class="font-semibold">Scope Agreement (SA):</strong> Formal agreement (e.g., utility supply).</li>
+                             </ul>
+                        </div>
+
+                        <div class="flex justify-center my-2">
+                             <svg class="w-8 h-8 text-sky-600 animate-bounce" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 14l-7 7m0 0l-7-7m7 7V3"></path></svg>
+                        </div>
+
+                        
+                        <div class="p-4 bg-sky-600 text-white rounded-lg shadow relative">
+                            <span class="absolute top-2 right-3 text-4xl font-black opacity-20">3</span>
+                            <h3 class="text-2xl font-bold">Interface Point (IP)</h3>
+                            <p class="text-sky-100 mt-1">The <strong class="font-semibold">*specific* point or boundary</strong> where two scopes meet (Hard or Soft). Example: "IP-LZP5-A-TECC-EPC4-PIP-001: 30” Crude Oil Tie-in at Battery Limit X".</p>
+                        </div>
+
+                        <div class="flex justify-center my-2">
+                             <svg class="w-8 h-8 text-sky-500 animate-bounce" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 14l-7 7m0 0l-7-7m7 7V3"></path></svg>
+                        </div>
+
+                        
+                        <div class="p-4 bg-sky-200 text-sky-900 rounded-lg shadow relative">
+                             <span class="absolute top-2 right-3 text-4xl font-black text-sky-400 opacity-40">4</span>
+                            <h3 class="text-2xl font-bold">Interface Agreement (IA)</h3>
+                            <p class="mt-1">The <strong class="font-semibold">*formal agreement*</strong> managing one IP. Details deliverables, timing, responsibilities needed to complete the IP. Example: "IA-LZP5-...-PIP-001: Agreement on Eng. Data for Tie-in". An IP can have multiple IAs (Eng, Proc, Const, Comm).</p>
+                        </div>
+                        
+                        <div class="flex justify-center my-2">
+                             <svg class="w-8 h-8 text-sky-400 animate-bounce" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 14l-7 7m0 0l-7-7m7 7V3"></path></svg>
+                        </div>
+
+                        
+                        <div class="p-4 bg-sky-100 text-sky-900 rounded-lg shadow relative">
+                             <span class="absolute top-2 right-3 text-4xl font-black text-sky-300 opacity-50">5</span>
+                            <h3 class="text-2xl font-bold">Interface Query (IQ) / Request (IR)</h3>
+                            <p class="mt-1">A specific <strong class="font-semibold">*question* or *task*</strong> used to request/provide information related to an IA or IP. Used for clarifications and tracking specific actions. Example: "IQ-LZP5-...-PIP-001-01: Request for Process Flow Data (P, T, Flow)".</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        
+        <section id="slide-25" class="slide">
+             <h2 class="text-3xl font-bold text-sky-900 mb-6 slide-header">Topic 2: Knowledge Check</h2>
+            <div class="slide-content-wrapper bg-white p-8 rounded-lg shadow-lg">
+                <h3 class="text-xl font-semibold text-gray-800 mb-4">Question 1 of 1:</h3>
+                <p class="text-lg text-gray-700 mb-6">In the "Package Scope Split" examples, what does <strong class="font-bold text-blue-700">'R'</strong> stand for?</p>
+                <div class="quiz-container space-y-3">
+                    <button class="quiz-option w-full text-left p-4 rounded-lg border-2 border-gray-200 bg-gray-50 hover:bg-sky-100" data-correct="false">
+                        A) Reviewer
+                    </button>
+                    <button class="quiz-option w-full text-left p-4 rounded-lg border-2 border-gray-200 bg-gray-50 hover:bg-sky-100" data-correct="true">
+                        B) Responsible
+                    </button>
+                    <button class="quiz-option w-full text-left p-4 rounded-lg border-2 border-gray-200 bg-gray-50 hover:bg-sky-100" data-correct="false">
+                        C) Receiver
+                    </button>
+                    <button class="quiz-option w-full text-left p-4 rounded-lg border-2 border-gray-200 bg-gray-50 hover:bg-sky-100" data-correct="false">
+                        D) Requester
+                    </button>
+                    <div class="quiz-feedback mt-6 text-lg font-semibold"></div>
+                </div>
+            </div>
+        </section>
+
+         
+        <section id="slide-26" class="slide flex flex-col justify-center items-center text-center p-4 bg-gradient-to-br from-blue-100 to-purple-100">
+             <div class="bg-white bg-opacity-90 backdrop-blur-md p-10 md:p-16 rounded-2xl shadow-xl max-w-2xl w-full border border-gray-200">
+                 <svg class="w-16 h-16 text-blue-600 mx-auto mb-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 11.5a8.38 8.38 0 01-.9 3.8 8.5 8.5 0 01-7.6 4.7 8.38 8.38 0 01-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 01-.9-3.8 8.5 8.5 0 014.7-7.6 8.38 8.38 0 013.8-.9h.5a8.48 8.48 0 018 8v.5z"></path></svg>
+                <h2 class="text-3xl md:text-4xl font-bold text-blue-800">Break Time</h2>
+                <p class="mt-4 text-xl text-gray-700">Let's take a short break (approx. 15 minutes).</p>
+                <p class="mt-2 text-lg text-gray-600">We will resume with Topic 3: Roles & Responsibilities.</p>
+            </div>
+        </section>
+
+        
+        <section id="slide-27" class="slide">
+             <h2 class="text-3xl font-bold text-sky-900 mb-6 slide-header">Topic 3: Roles & Responsibilities (The "Who")</h2>
+            <div class="slide-content-wrapper bg-white p-8 rounded-lg shadow-lg">
+                <h3 class="text-2xl font-semibold text-sky-800 mb-6">Key ADNOC (COMPANY) Roles</h3>
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                    
+                    <div class="p-6 bg-gray-50 rounded-lg border border-gray-200 space-y-4">
+                        <h4 class="text-xl font-bold text-gray-800 underline decoration-wavy decoration-gray-400">Accountability</h4>
+                        <div>
+                            <p class="font-semibold text-gray-700">Development Manager (DM)</p>
+                            <p class="text-sm text-gray-600">Accountable during ASSESS & SELECT stages.</p>
+                        </div>
+                         <div>
+                            <p class="font-semibold text-gray-700">Project Manager (PM)</p>
+                            <p class="text-sm text-gray-600">Accountable during DEFINE & EXECUTE stages. Ensures process is established & maintained. Ultimate decision authority on non-performing interfaces.</p>
+                        </div>
+                        <span class="block pt-2 text-xs font-medium text-gray-500 border-t border-gray-200">Source: AGPM-STD-308</span>
+                    </div>
+                    
+                    <div class="p-6 bg-sky-100 rounded-lg border-2 border-sky-600 shadow-lg space-y-4">
+                        <h4 class="text-xl font-bold text-sky-900 underline decoration-wavy decoration-sky-400">Responsibility (The "Doers")</h4>
+                         <div>
+                            <p class="font-semibold text-sky-800 text-lg">Project Interface Lead (PIL)</p>
+                             <p class="text-sm text-gray-600 font-bold text-red-700">CRITICAL ROLE - Mandatory for Class 1 projects.</p>
+                             <ul class="list-disc list-inside mt-1 space-y-1 text-sm text-gray-700">
+                                <li>Overall responsibility for IMP development & implementation.</li>
+                                <li>ADNOC's Single Point of Contact (SPOC) for IM.</li>
+                                <li>Manages Interface Team & process.</li>
+                                 <li>Ensures timely responses, coordinates stakeholders.</li>
+                                <li>Escalates issues, manages reporting.</li>
+                                <li>Handles handover to site team.</li>
+                             </ul>
+                        </div>
+                        <div>
+                            <p class="font-semibold text-sky-700">Site Interface Coordinator</p>
+                            <p class="text-sm text-gray-600">Focal point during Construction phase. Handles day-to-day site coordination.</p>
+                        </div>
+                        <div>
+                            <p class="font-semibold text-sky-700">Interface Technical Contact (ITC)</p>
+                            <p class="text-sm text-gray-600">Discipline-specific focal point (e.g., Piping ITC). Provides technical input, helps resolve technical issues.</p>
+                        </div>
+                         <span class="block pt-2 text-xs font-medium text-gray-500 border-t border-sky-200">Source: AGPM-GDL-308A</span>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        
+        <section id="slide-28" class="slide">
+             <h2 class="text-3xl font-bold text-sky-900 mb-6 slide-header">Topic 3: Roles & Responsibilities (The "Who")</h2>
+            <div class="slide-content-wrapper bg-white p-8 rounded-lg shadow-lg">
+                <h3 class="text-2xl font-semibold text-sky-800 mb-6">Key CONTRACTOR Roles (LZ LTDP-1 Specific)</h3>
+                 <p class="text-lg text-gray-600 mb-4">The Contractor's organization mirrors the COMPANY structure for effective coordination.</p>
+                <div class="space-y-4">
+                    <div class="p-6 bg-sky-100 rounded-lg border-2 border-sky-600 shadow-lg">
+                        <h4 class="text-xl font-bold text-sky-900">Interface Manager</h4>
+                        <p class="mt-2 text-gray-700">Contractor's equivalent of the PIL. Responsible for coordinating with ADNOC IM Team & other contractors, reporting progress, managing the Contractor's IM process, and acting as the <strong class="font-semibold">Contractor SPOC</strong> for interfaces.</p>
+                         <p class="text-sm text-gray-600 mt-1">Manages the interface matrix/register within the Wrench IMS.</p>
+                    </div>
+                     <div class="p-6 bg-gray-50 rounded-lg border border-gray-200">
+                        <h4 class="text-xl font-bold text-gray-800">Project Manager (Contractor)</h4>
+                        <p class="mt-2 text-gray-600">Accountable for all Contractor IM activities and performance.</p>
+                    </div>
+                    <div class="p-6 bg-gray-50 rounded-lg border border-gray-200">
+                        <h4 class="text-xl font-bold text-gray-800">Project Interface Coordinator</h4>
+                        <p class="mt-2 text-gray-600">Supports the Contractor Interface Manager. Maintains records, coordinates daily activities, prepares reports.</p>
+                    </div>
+                    <div class="p-6 bg-gray-50 rounded-lg border border-gray-200">
+                        <h4 class="text-xl font-bold text-gray-800">Discipline Engineers</h4>
+                        <p class="mt-2 text-gray-600">Responsible for <strong class="font-semibold">identifying technical interfaces</strong> within their discipline and <strong class="font-semibold">providing the required technical information</strong> to resolve IAs and IQs in a timely manner.</p>
+                    </div>
+                </div>
+                <span class="block mt-4 text-sm font-medium text-gray-500 text-right">Source: LZ LTDP-1 IMP & Onboarding Manual</span>
+            </div>
+        </section>
+
+        
+         <section id="slide-29" class="slide">
+             <h2 class="text-3xl font-bold text-sky-900 mb-6 slide-header">Topic 3: Scenario - Who Does What?</h2>
+            <div class="slide-content-wrapper">
+                 <div class="bg-yellow-100 p-6 rounded-lg border-l-4 border-yellow-500 mb-6 shadow">
+                     <h3 class="text-xl font-semibold text-yellow-800 mb-2">The Situation:</h3>
+                     <p class="text-lg text-gray-700">During construction on Das Island (Package 5), our Site Engineer discovers a flange at the physical tie-in point with Package 4 (Offshore Pipeline) has the <strong class="font-semibold text-red-700">wrong pressure rating</strong> documented vs. the installed flange.</p>
+                 </div>
+                 <div class="bg-white p-8 rounded-lg shadow-lg">
+                     <h3 class="text-xl font-semibold text-sky-800 mb-4">Question: Who gets involved and what's the likely process?</h3>
+                     <ol class="list-decimal list-inside space-y-3 text-gray-700">
+                         <li><strong class="font-semibold text-gray-800">Package 5 (Our Team) Discipline Engineer:</strong> Verifies the mismatch against approved drawings/IA.</li>
+                         <li><strong class="font-semibold text-gray-800">Pkg 5 Discipline Eng:</strong> Informs their <strong class="font-semibold text-sky-700">Contractor Interface Manager/Coordinator</strong>.</li>
+                         <li><strong class="font-semibold text-sky-700">Pkg 5 Interface Mgr/Coord:</strong> Raises a formal <strong class="font-semibold text-yellow-700">Interface Query (IQ/IR)</strong> via the <strong class="font-semibold">Wrench IMS</strong> to the <strong class="font-semibold text-teal-700">Package 4 Interface Manager</strong>, detailing the discrepancy.</li>
+                          <li><strong class="font-semibold text-sky-700">Pkg 5 Interface Mgr/Coord:</strong> Copies the <strong class="font-semibold text-red-700">ADNOC PIL</strong> and relevant <strong class="font-semibold text-red-700">ADNOC Site Interface Coordinator</strong> on the IQ.</li>
+                         <li><strong class="font-semibold text-red-700">ADNOC Site Interface Coordinator:</strong> Follows up with both contractor teams to ensure timely investigation and response.</li>
+                         <li><strong class="font-semibold text-teal-700">Package 4 Interface Manager:</strong> Coordinates with their Discipline Engineers to investigate.</li>
+                         <li><strong class="font-semibold">Meeting May Occur:</strong> Involving Pkg 4 & Pkg 5 Interface Mgrs, Discipline Engs, and ADNOC PIL/Site Coordinator/ITCs (Piping) to agree on the technical facts and required corrective action.</li>
+                         <li><strong class="font-semibold text-gray-800">Resolution:</strong> The agreed corrective action (e.g., flange replacement, spec confirmation) is documented. If the original IA needs updating, a revision is processed following the formal workflow. The IQ is then closed.</li>
+                         <li><strong class="font-semibold text-red-700">Change Management:</strong> If the resolution has cost/schedule impact, the formal Project Management of Change (MOC) process is triggered.</li>
+                     </ol>
+                 </div>
+            </div>
+        </section>
+
+
+        
+        <section id="slide-30" class="slide">
+             <h2 class="text-3xl font-bold text-sky-900 mb-6 slide-header">Topic 3: Knowledge Check</h2>
+            <div class="slide-content-wrapper bg-white p-8 rounded-lg shadow-lg">
+                <h3 class="text-xl font-semibold text-gray-800 mb-4">Question 1 of 1:</h3>
+                <p class="text-lg text-gray-700 mb-6">On the <strong class="font-semibold">Contractor's</strong> side for the LZ LTDP-1 project, who serves as the primary Single Point of Contact (SPOC) for coordinating interfaces with ADNOC and other contractors?</p>
+                <div class="quiz-container space-y-3">
+                    <button class="quiz-option w-full text-left p-4 rounded-lg border-2 border-gray-200 bg-gray-50 hover:bg-sky-100" data-correct="false">
+                        A) Contractor's Project Manager
+                    </button>
+                    <button class="quiz-option w-full text-left p-4 rounded-lg border-2 border-gray-200 bg-gray-50 hover:bg-sky-100" data-correct="false">
+                        B) Contractor's Discipline Engineer
+                    </button>
+                    <button class="quiz-option w-full text-left p-4 rounded-lg border-2 border-gray-200 bg-gray-50 hover:bg-sky-100" data-correct="true">
+                        C) Contractor's Interface Manager
+                    </button>
+                    <button class="quiz-option w-full text-left p-4 rounded-lg border-2 border-gray-200 bg-gray-50 hover:bg-sky-100" data-correct="false">
+                        D) ADNOC Project Interface Lead (PIL)
+                    </button>
+                    <div class="quiz-feedback mt-6 text-lg font-semibold"></div>
+                </div>
+            </div>
+        </section>
+
+        
+        <section id="slide-31" class="slide flex flex-col justify-center items-center text-center p-4 bg-gradient-to-br from-sky-100 to-indigo-100">
+            <div class="bg-white bg-opacity-90 backdrop-blur-md p-10 md:p-16 rounded-2xl shadow-xl max-w-4xl w-full border border-gray-200">
+                 <h2 class="text-3xl md:text-4xl font-bold text-sky-900 mb-6">Session 1 Recap</h2>
+                 <ul class="list-disc list-inside space-y-2 text-lg text-gray-700 text-left mx-auto max-w-xl mb-8">
+                     <li>IM is critical to avoid major cost/schedule issues (18% vs 4%).</li>
+                     <li>Real-world cases (BER, T5) prove these stakes are real.</li>
+                     <li>We classify interfaces (External/Internal, Hard/Soft) using specific LZ examples.</li>
+                     <li>The 5-Level Hierarchy (Party > Pkg > IP > IA > IQ) is key.</li>
+                     <li>PIL (ADNOC) & Interface Manager (Contractor) are the lead roles.</li>
+                 </ul>
+                <span class="block text-lg font-semibold text-indigo-700 uppercase tracking-wider">Coming Up Next</span>
+                <h2 class="mt-4 text-4xl md:text-5xl font-extrabold text-indigo-900">Session 2: The IM Process in Action</h2>
+                <p class="mt-6 text-xl md:text-2xl text-gray-700">Focusing on the "How" and "When": GVAP stages, detailed IA/IQ workflows, tools (IMP, Register, IMS).</p>
+                <p class="mt-8 text-lg">Click "Next" to continue.</p>
+            </div>
+        </section>
+
+
+        
+        <section id="slide-32" class="slide">
+             <h2 class="text-3xl font-bold text-indigo-900 mb-6 slide-header">Session 2: The Process in Action (Approx. 3 Hours)</h2> 
+            <div class="slide-content-wrapper bg-white p-8 rounded-lg shadow-lg">
+                <h3 class="text-2xl font-semibold text-indigo-800 mb-4">Agenda: The "When" & "How"</h3>
+                <ul class="list-decimal list-inside space-y-4 text-lg text-gray-700">
+                    <li class="p-4 bg-gray-50 rounded-md shadow-sm">
+                        <strong class="font-semibold text-gray-900">Topic 4: The IM Lifecycle (GVAP Stages) (Approx. 45 mins)</strong>
+                         <ul class="list-disc list-inside ml-6 text-base text-gray-600 mt-2 space-y-1">
+                             <li>Mapping IM activities across ASSESS, SELECT, DEFINE, EXECUTE.</li>
+                             <li>The critical importance of the DEFINE stage deliverables.</li>
+                             <li>Video: The Interface Management Process Flow.</li>
+                             <li>Knowledge Check Quiz.</li>
+                         </ul>
+                    </li>
+                     <li class="p-4 bg-gray-50 rounded-md shadow-sm">
+                        <strong class="font-semibold text-gray-900">Topic 5: Core Workflows & Flowchart (Approx. 60 mins)</strong>
+                        <ul class="list-disc list-inside ml-6 text-base text-gray-600 mt-2 space-y-1">
+                             <li>Recap: IA (Agreement) vs. IQ (Query/Request).</li>
+                             <li>Detailed IA Workflow (LZ LTDP-1 Mandatory Steps).</li>
+                             <li>LZ LTDP-1 Numbering Systems (IA & IQ).</li>
+                              <li>Interactive Flowchart: The IM Process Lifecycle.</li>
+                             <li>Handling Non-Performing Interfaces & Change Management.</li>
+                             <li>Transition to Site & Interface Close-Out.</li>
+                             <li>Knowledge Check Quiz.</li>
+                         </ul>
+                    </li>
+                    <li class="p-4 bg-blue-50 rounded-md shadow-sm text-center">
+                         <strong class="font-semibold text-blue-800">-- BREAK (Approx. 15 mins) --</strong>
+                     </li>
+                    <li class="p-4 bg-gray-50 rounded-md shadow-sm">
+                        <strong class="font-semibold text-gray-900">Topic 6: Key Tools & Final Summary (Approx. 45 mins)</strong>
+                         <ul class="list-disc list-inside ml-6 text-base text-gray-600 mt-2 space-y-1">
+                             <li>Tool 1: Interface Management Plan (IMP) - The Rulebook.</li>
+                             <li>Tool 2: Interface Register - The Master Log.</li>
+                             <li>Tool 3: Interface Management System (IMS) - Wrench Software.</li>
+                             <li>Knowledge Check Quiz.</li>
+                             <li>Final Q&A and Course Summary.</li>
+                         </ul>
+                    </li>
+                </ul>
+            </div>
+        </section>
+
+        
+        <section id="slide-33" class="slide">
+             <h2 class="text-3xl font-bold text-indigo-900 mb-6 slide-header">Topic 4: The IM Lifecycle (GVAP Stages)</h2>
+            <div class="slide-content-wrapper">
+                <p class="text-lg text-gray-700 mb-6">IM isn't just an afterthought; it's integrated throughout the project lifecycle via the <strong class="font-semibold">ADNOC Group Value Assurance Process (GVAP)</strong>.</p>
+                
+                 <div class="space-y-4">
+                     
+                     <div class="bg-white p-4 rounded-lg shadow border-l-4 border-sky-500">
+                         <h4 class="font-bold text-sky-700 text-lg">ASSESS Stage</h4>
+                         <p class="text-sm text-gray-600">Goal: Assess opportunity viability.</p>
+                         <p class="text-sm text-gray-700 mt-1"><strong class="font-semibold">Mandatory IM:</strong> Identify & map key interfaces, allocate initial responsibility.</p>
+                     </div>
+                      
+                      <div class="bg-white p-4 rounded-lg shadow border-l-4 border-sky-600">
+                         <h4 class="font-bold text-sky-800 text-lg">SELECT Stage</h4>
+                         <p class="text-sm text-gray-600">Goal: Select the optimal concept.</p>
+                         <p class="text-sm text-gray-700 mt-1"><strong class="font-semibold">Mandatory IM:</strong> Develop <strong class="font-semibold">Preliminary</strong> Project IMP, Scope Package (Scope Split), and Interface Register.</p>
+                     </div>
+                     
+                     <div class="bg-red-50 p-4 rounded-lg shadow border-l-4 border-red-600">
+                         <h4 class="font-bold text-red-700 text-lg">DEFINE Stage <span class="text-sm font-normal">(CRITICAL PLANNING)</span></h4>
+                         <p class="text-sm text-gray-600">Goal: Develop project definition for FID.</p>
+                         <p class="text-sm text-red-800 mt-1"><strong class="font-semibold">Mandatory IM:</strong></p>
+                         <ul class="list-disc list-inside ml-4 text-sm text-red-800">
+                              <li>Develop <strong class="font-semibold">FINAL</strong> Project IMP.</li>
+                              <li>Develop <strong class="font-semibold">FINAL</strong> Scope Package (Scope Split & Agreements).</li>
+                              <li>Develop <strong class="font-semibold">FINAL</strong> Interface Register.</li>
+                              <li>Develop interface procedures/requirements <strong class="font-semibold">for the contracts (ITT)</strong>.</li>
+                          </ul>
+                     </div>
+                     
+                      <div class="bg-white p-4 rounded-lg shadow border-l-4 border-sky-900">
+                         <h4 class="font-bold text-sky-900 text-lg">EXECUTE Stage</h4>
+                         <p class="text-sm text-gray-600">Goal: Detailed design, procurement, construction, commissioning.</p>
+                         <p class="text-sm text-gray-700 mt-1"><strong class="font-semibold">Mandatory IM (ADNOC Oversight):</strong> Oversee contractor's process, review/approve procedures, monitor execution, audit, report KPIs, manage non-performance, handle close-out.</p>
+                     </div>
+                 </div>
+                <span class="block mt-4 text-sm font-medium text-gray-500 text-center">Source: AGPM-STD-308</span>
+            </div>
+        </section>
+
+        
+        <section id="slide-34" class="slide">
+             <h2 class="text-3xl font-bold text-indigo-900 mb-6 slide-header">Topic 4: Critical Takeaway: The DEFINE Stage</h2>
+            <div class="slide-content-wrapper bg-white p-8 rounded-lg shadow-lg">
+                <p class="text-xl text-gray-700 mb-6">Why is the <strong class="font-semibold text-red-700">DEFINE</strong> stage so crucial for Interface Management?</p>
+                
+                <div class="bg-red-50 p-6 rounded-lg border-l-4 border-red-600">
+                    <h3 class="text-2xl font-bold text-red-800 mb-4">Mandatory Inclusion in Contracts:</h3>
+                     <p class="text-lg text-red-700 mb-4">The final versions of these documents <strong class="font-semibold text-red-900 uppercase">must</strong> be completed in DEFINE and included in the Invitation to Tender (ITT) and final EPC Contracts:</p>
+                    <ul class="list-disc list-inside space-y-3 text-lg text-red-700">
+                        <li><strong class="font-semibold text-red-900">Interface Management Plan (IMP):</strong> The rules of engagement.</li>
+                        <li><strong class="font-semibold text-red-900">Project Interface Register:</strong> The initial list of known IPs.</li>
+                        <li><strong class="font-semibold text-red-900">Scope Package:</strong> Clear boundaries (Scope Split / Agreements).</li>
+                         <li><strong class="font-semibold text-red-900">Contractual Requirements:</strong> Attendance at meetings, data formats, reporting, etc.</li>
+                    </ul>
+                </div>
+                <p class="mt-6 text-lg text-gray-800 font-semibold text-center">This ensures the Contractor bids and executes the work fully aware of their interface responsibilities, requirements, and the established process, preventing ambiguity and future disputes.</p>
+            </div>
+        </section>
+
+        
+        <section id="slide-35" class="slide">
+             <h2 class="text-3xl font-bold text-indigo-900 mb-6 slide-header">Topic 4: Video: The IM Process Flow</h2>
+             
+             <div class="h-full flex flex-col justify-center items-center">
+                 <div class="slide-content-wrapper bg-white p-8 rounded-lg shadow-lg text-center max-w-3xl w-full">
+                    <h3 class="text-2xl font-semibold text-indigo-800 mb-4">The Interface Management Process</h3>
+                    <p class="text-lg text-gray-700 mb-6">This video visualizes the flow: Identify -> Define -> Manage -> Close.</p>
+                    
+                    
+                    <a href="https://youtu.be/ZEiNdXNLzJY?si=6UxDINqz5GCzuL1d" target="_blank" rel="noopener noreferrer" class="bg-indigo-700 text-white font-bold py-3 px-6 rounded-lg shadow-lg hover:bg-indigo-800 transition-colors text-lg flex items-center justify-center mx-auto">
+                        <svg class="w-6 h-6 mr-2" fill="currentColor" viewBox="0 0 20 20" xmlns="http://www.w3.org/2000/svg"><path d="M10 12a2 2 0 100-4 2 2 0 000 4z"></path><path fill-rule="evenodd" d="M.458 10C1.732 5.943 5.522 3 10 3s8.268 2.943 9.542 7c-1.274 4.057-5.022 7-9.542 7S1.732 14.057.458 10zM14 10a4 4 0 11-8 0 4 4 0 018 0z" clip-rule="evenodd"></path></svg>
+                        Watch Video on YouTube (3 min)
+                    </a>
+                    <p class="text-sm text-gray-500 mt-4">Source: Coreworx (via YouTube)</p>
+                </div>
+             </div>
+        </section>
+
+        
+        <section id="slide-36" class="slide">
+             <h2 class="text-3xl font-bold text-indigo-900 mb-6 slide-header">Topic 4: Knowledge Check</h2>
+            <div class="slide-content-wrapper bg-white p-8 rounded-lg shadow-lg">
+                <h3 class="text-xl font-semibold text-gray-800 mb-4">Question 1 of 1:</h3>
+                <p class="text-lg text-gray-700 mb-6">True or False: According to the ADNOC standards, Interface Management activities only begin during the EXECUTE stage of the project.</p>
+                <div class="quiz-container space-y-3">
+                    <button class="quiz-option w-full text-left p-4 rounded-lg border-2 border-gray-200 bg-gray-50 hover:bg-indigo-100" data-correct="false">
+                        A) True
+                    </button>
+                    <button class="quiz-option w-full text-left p-4 rounded-lg border-2 border-gray-200 bg-gray-50 hover:bg-indigo-100" data-correct="true">
+                        B) False
+                    </button>
+                     <div class="quiz-feedback mt-6 text-lg font-semibold"></div>
+                     <p class="text-sm text-gray-500 mt-4 clarification slide-hidden">Explanation: False. Mandatory IM activities, like mapping key interfaces, begin as early as the ASSESS stage.</p>
+                </div>
+            </div>
+        </section>
+
+        
+        <section id="slide-37" class="slide">
+             <h2 class="text-3xl font-bold text-indigo-900 mb-6 slide-header">Topic 5: Core Workflows - IA vs. IQ Recap</h2>
+            <div class="slide-content-wrapper">
+                <p class="text-lg text-gray-700 mb-6">Remember the difference – this is fundamental to daily work (Source: LZ Onboarding Manual):</p>
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                    <div class="bg-white p-6 rounded-lg shadow-lg border-t-4 border-indigo-700">
+                        <h3 class="text-2xl font-bold text-indigo-800 mb-3">Interface Agreement (IA)</h3>
+                        <p class="text-lg font-semibold text-gray-700 mb-3">Use Case: FORMAL AGREEMENT</p>
+                         <p class="text-gray-600">To define and manage a specific Interface Point (IP). Documents <strong class="font-semibold">what, who, when, and how</strong> for deliverables related to that IP.</p>
+                         <p class="mt-4 text-lg font-semibold text-indigo-800">Manages the interface completion.</p>
+                    </div>
+                    <div class="bg-white p-6 rounded-lg shadow-md border-t-4 border-amber-500"> 
+                        <h3 class="text-2xl font-bold text-amber-800 mb-3">Interface Query (IQ) / Request (IR)</h3>
+                        <p class="text-lg font-semibold text-gray-700 mb-3">Use Case: FORMAL QUESTION</p>
+                        <p class="text-gray-600">To ask a <strong class="font-semibold">specific question or request clarification</strong> about an existing IA or IP. Limited to one subject per IQ.</p>
+                        <p class="mt-4 text-lg font-semibold text-amber-800">Clarifies interface details.</p>
+                    </div>
+                </div>
+                 <p class="mt-6 text-sm text-gray-500 bg-gray-100 p-3 rounded-md border border-gray-200">
+                    <strong class="font-semibold text-gray-700">Note on Terminology:</strong> The LZ LTDP-1 Interface Requirements (PDF pg 6) use the term <strong class="font-semibold">"Interface Request (IR)"</strong>. This serves the same function as an "Interface Query (IQ)" - it is the formal, trackable question used to get information.
+                </p>
+            </div>
+        </section>
+
+        
+        <section id="slide-38" class="slide">
+             <h2 class="text-3xl font-bold text-indigo-900 mb-6 slide-header">Topic 5: The Interface Agreement (IA) Workflow (LZ LTDP-1)</h2>
+            <div class="slide-content-wrapper">
+                <p class="text-lg text-gray-700 mb-6">This <strong class="font-semibold text-red-700">mandatory</strong> workflow ensures proper control and COMPANY oversight.</p>
+                <div class="bg-white p-8 rounded-lg shadow-lg">
+                    
+                    <div class="space-y-4">
+                        <div class="flex items-center p-3 border border-gray-200 rounded-lg">
+                             <span class="text-xl font-bold text-white bg-indigo-600 rounded-full w-8 h-8 flex items-center justify-center mr-3 flex-shrink-0">1</span>
+                             <p class="text-gray-700"><strong class="font-semibold">Requester (Contractor):</strong> Identifies need, drafts IA, discusses internally.</p>
+                         </div>
+                         <div class="flex justify-center"><svg class="w-6 h-6 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 14l-7 7m0 0l-7-7m7 7V3"></path></svg></div>
+                          <div class="flex items-center p-3 border border-gray-200 rounded-lg">
+                              <span class="text-xl font-bold text-white bg-indigo-600 rounded-full w-8 h-8 flex items-center justify-center mr-3 flex-shrink-0">2</span>
+                             <p class="text-gray-700"><strong class="font-semibold">Requester Interface Mgr:</strong> Reviews draft, submits to <strong class="font-semibold text-red-600">COMPANY (ADNOC PIL)</strong> for endorsement.</p>
+                         </div>
+                         <div class="flex justify-center"><svg class="w-6 h-6 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 14l-7 7m0 0l-7-7m7 7V3"></path></svg></div>
+                          <div class="flex items-center p-3 border-2 border-red-500 bg-red-50 rounded-lg">
+                              <span class="text-xl font-bold text-white bg-red-600 rounded-full w-8 h-8 flex items-center justify-center mr-3 flex-shrink-0">3</span>
+                             <p class="text-red-700"><strong class="font-semibold">COMPANY (ADNOC PIL):</strong> Reviews & <strong class="font-semibold uppercase">Endorses</strong> IA. <span class="font-bold">(Critical Control Step)</span></p>
+                         </div>
+                         <div class="flex justify-center"><svg class="w-6 h-6 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 14l-7 7m0 0l-7-7m7 7V3"></path></svg></div>
+                          <div class="flex items-center p-3 border border-gray-200 rounded-lg">
+                              <span class="text-xl font-bold text-white bg-indigo-600 rounded-full w-8 h-8 flex items-center justify-center mr-3 flex-shrink-0">4</span>
+                              <p class="text-gray-700"><strong class="font-semibold">Requester Interface Mgr:</strong> Formally issues endorsed IA to <strong class="font-semibold">Supplier Interface Mgr</strong> (cc COMPANY).</p>
+                         </div>
+                         <div class="flex justify-center"><svg class="w-6 h-6 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 14l-7 7m0 0l-7-7m7 7V3"></path></svg></div>
+                         <div class="flex items-center p-3 border border-gray-200 rounded-lg">
+                              <span class="text-xl font-bold text-white bg-indigo-600 rounded-full w-8 h-8 flex items-center justify-center mr-3 flex-shrink-0">5</span>
+                             <p class="text-gray-700"><strong class="font-semibold">Supplier Interface Mgr:</strong> Reviews IA. Validates/comments within <strong class="font-semibold">5 working days</strong>. Prepares response/deliverable.</p>
+                         </div>
+                         <div class="flex justify-center"><svg class="w-6 h-6 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 14l-7 7m0 0l-7-7m7 7V3"></path></svg></div>
+                          <div class="flex items-center p-3 border border-green-500 bg-green-50 rounded-lg">
+                             <span class="text-xl font-bold text-white bg-green-600 rounded-full w-8 h-8 flex items-center justify-center mr-3 flex-shrink-0">6</span>
+                             <p class="text-green-700"><strong class="font-semibold">Close-Out:</strong> Supplier issues response/deliverable + signed IA. Requester confirms & closes IA. (Target: <strong class="font-semibold">14 calendar days total</strong>).</p>
+                         </div>
+                    </div>
+                     <p class="mt-6 text-sm text-gray-500">Note: All formal steps should be tracked via the Wrench IMS.</p>
+                </div>
+            </div>
+        </section>
+
+        
+        <section id="slide-39" class="slide">
+             <h2 class="text-3xl font-bold text-indigo-900 mb-6 slide-header">Topic 5: LZ LTDP-1 Numbering Systems (Recap)</h2>
+            <div class="slide-content-wrapper">
+                <p class="text-lg text-gray-700 mb-6">Consistency is key. Use these exact formats for all IAs and IQs:</p>
+                <div class="space-y-6">
+                    
+                    <div class="bg-white p-6 rounded-lg shadow-lg border border-gray-200">
+                        <h3 class="text-xl font-semibold text-indigo-800 mb-4">Interface Agreement (IA)</h3>
+                        <code class="block text-lg md:text-xl font-mono bg-gray-100 text-indigo-900 p-4 rounded-md break-words">IA–LZP5-X–AAAA-BBBB–Y–nnn</code>
+                         <p class="mt-4 text-sm text-gray-600">X=Category (A=Ext), AAAA=Lead, BBBB=Interface Party, Y=Discipline, nnn=Seq#</p>
+                    </div>
+                    
+                    <div class="bg-white p-6 rounded-lg shadow-lg border border-gray-200">
+                        <h3 class="text-xl font-semibold text-amber-800 mb-4">Interface Query (IQ) / Request (IR)</h3>
+                        <code class="block text-lg md:text-xl font-mono bg-gray-100 text-amber-900 p-4 rounded-md break-words">IQ-LZP5-X-AAAA-BBBB-Y-nnn</code>
+                        <p class="mt-4 text-sm text-gray-600">Format mirrors IA, using "IQ". Links the query directly to the relevant parties/disciplines.</p>
+                    </div>
+                </div>
+                 <span class="block mt-4 text-sm font-medium text-gray-500 text-right">Source: LZ LTDP-1 IMP</span>
+            </div>
+        </section>
+
+        
+        <section id="slide-40" class="slide">
+             <h2 class="text-3xl font-bold text-indigo-900 mb-6 slide-header">Topic 5: Interactive Flowchart - IM Lifecycle</h2>
+            <div class="slide-content-wrapper">
+                <p class="text-lg text-gray-700 mb-6">Click through the high-level steps of the Interface Management process:</p>
+                 
+                <div class="flex flex-col md:flex-row items-center justify-center space-y-4 md:space-y-0 md:space-x-4 lg:space-x-8 mb-8">
+                     
+                     <div id="flow-step-1" class="flowchart-step bg-white p-4 rounded-lg shadow-md border-2 border-gray-300 text-center w-full md:w-auto">
+                        <span class="text-sm font-bold text-gray-500">Step 1</span>
+                        <p class="text-lg font-semibold text-indigo-700">Identify</p>
+                     </div>
+                     
+                     <div class="flowchart-arrow text-3xl font-light transform rotate-90 md:rotate-0">&rarr;</div>
+                     
+                      <div id="flow-step-2" class="flowchart-step bg-white p-4 rounded-lg shadow-md border-2 border-gray-300 text-center w-full md:w-auto">
+                        <span class="text-sm font-bold text-gray-500">Step 2</span>
+                        <p class="text-lg font-semibold text-indigo-700">Record & Plan</p>
+                     </div>
+                      
+                      <div class="flowchart-arrow text-3xl font-light transform rotate-90 md:rotate-0">&rarr;</div>
+                     
+                      <div id="flow-step-3" class="flowchart-step bg-white p-4 rounded-lg shadow-md border-2 border-gray-300 text-center w-full md:w-auto">
+                        <span class="text-sm font-bold text-gray-500">Step 3</span>
+                        <p class="text-lg font-semibold text-indigo-700">Execute & Control</p>
+                     </div>
+                     
+                      <div class="flowchart-arrow text-3xl font-light transform rotate-90 md:rotate-0">&rarr;</div>
+                     
+                      <div id="flow-step-4" class="flowchart-step bg-white p-4 rounded-lg shadow-md border-2 border-gray-300 text-center w-full md:w-auto">
+                        <span class="text-sm font-bold text-gray-500">Step 4</span>
+                        <p class="text-lg font-semibold text-indigo-700">Close-Out</p>
+                     </div>
+                 </div>
+
+                 
+                 <div id="flowchart-description" class="bg-indigo-50 p-6 rounded-lg border border-indigo-200 mt-6 min-h-[120px]"> 
+                    <p class="text-indigo-800 font-medium text-center">Click a step above to see the description.</p>
+                 </div>
+            </div>
+        </section>
+
+        
+        <section id="slide-41" class="slide">
+             <h2 class="text-3xl font-bold text-indigo-900 mb-6 slide-header">Topic 5: Handling Issues - Non-Performance & Change</h2>
+            <div class="slide-content-wrapper">
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                    
+                     <div class="bg-white p-6 rounded-lg shadow-md border-t-4 border-orange-500"> 
+                        <h3 class="text-xl font-semibold text-orange-700 mb-3">Non-Performing Interfaces</h3>
+                        <p class="text-gray-700 mb-3">What happens if a party <strong class="font-semibold">cannot meet</strong> the agreed IA schedule/deliverable?</p>
+                        <ol class="list-decimal list-inside space-y-1 text-sm text-gray-600">
+                             <li><strong class="font-semibold">Early Reporting:</strong> The party facing delay MUST report it ASAP to the Interface Lead/Manager.</li>
+                             <li><strong class="font-semibold">Identification:</strong> Interface Lead/Mgr formally identifies & reports the non-performing interface.</li>
+                            <li><strong class="font-semibold">Recovery Plan:</strong> A plan is developed collaboratively to get back on track or mitigate impact.</li>
+                            <li><strong class="font-semibold">IA Revision:</strong> The IA is formally revised to incorporate the Recovery Plan.</li>
+                            <li><strong class="font-semibold text-red-700">Escalation:</strong> If unresolved, escalate to Project Managers (Contractor & COMPANY).</li>
+                         </ol>
+                         <p class="mt-3 text-xs text-gray-500">Source: AGPM-GDL-308A</p>
+                    </div>
+                    
+                     <div class="bg-white p-6 rounded-lg shadow-md border-t-4 border-purple-500"> 
+                        <h3 class="text-xl font-semibold text-purple-700 mb-3">Interface Changes & MOC</h3>
+                         <p class="text-gray-700 mb-3">What if resolving an interface issue <strong class="font-semibold">requires a change</strong> to scope, cost, or schedule?</p>
+                         <ol class="list-decimal list-inside space-y-1 text-sm text-gray-600">
+                             <li><strong class="font-semibold">Identify Impact:</strong> Determine if the resolution (or the non-performance itself) affects project baseline.</li>
+                             <li><strong class="font-semibold text-red-700">Trigger MOC:</strong> If cost or schedule impact is identified, the formal <strong class="font-semibold">Project Management of Change (MOC)</strong> process MUST be initiated.</li>
+                             <li><strong class="font-semibold">Documentation:</strong> The Recovery Plan, revised IA, and impact assessment feed into the MOC documentation.</li>
+                             <li><strong class="font-semibold">Approval:</strong> Change requires formal approval per the MOC procedure.</li>
+                         </ol>
+                          <p class="mt-3 text-xs text-gray-500">Ref: AGPM-GDL-504A (Project MOC Guideline)</p>
+                     </div>
+                </div>
+            </div>
+        </section>
+
+        
+        <section id="slide-42" class="slide">
+             <h2 class="text-3xl font-bold text-indigo-900 mb-6 slide-header">Topic 5: Transition to Site & Close-Out</h2>
+            <div class="slide-content-wrapper">
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                    
+                     <div class="bg-white p-6 rounded-lg shadow-md">
+                        <h3 class="text-xl font-semibold text-gray-800 mb-3">Transition to Site</h3>
+                         <p class="text-gray-700 mb-3">As the project moves from Engineering/Procurement to Construction:</p>
+                        <ul class="list-disc list-inside space-y-1 text-sm text-gray-600">
+                             <li><strong class="font-semibold">Handover Plan:</strong> ADNOC PIL develops a plan to transition responsibility.</li>
+                             <li><strong class="font-semibold">New Lead:</strong> The <strong class="font-semibold text-sky-700">ADNOC Site Interface Coordinator</strong> takes the lead for site activities.</li>
+                             <li><strong class="font-semibold">Focus Shifts:</strong> Managing day-to-day site coordination (access, permits, SIMOPS), verifying IA execution in the field.</li>
+                             <li><strong class="font-semibold">Meetings:</strong> Weekly site coordination meetings become crucial.</li>
+                         </ul>
+                         <p class="mt-3 text-xs text-gray-500">Source: AGPM-GDL-308A</p>
+                    </div>
+                    
+                     <div class="bg-white p-6 rounded-lg shadow-md border-t-4 border-green-600">
+                        <h3 class="text-xl font-semibold text-green-700 mb-3">Interface Close-Out</h3>
+                        <p class="text-gray-700 mb-3">How is an interface formally closed?</p>
+                         <ul class="list-disc list-inside space-y-1 text-sm text-gray-600">
+                              <li><strong class="font-semibold">IQ Close-Out:</strong> Closed when the query is satisfactorily answered and acknowledged.</li>
+                             <li><strong class="font-semibold">IA Close-Out:</strong> Closed when the <strong class="font-semibold">Receiving Party</strong> formally confirms the deliverable is complete, adequate, and meets the IA requirements (often via signed IA form).</li>
+                             <li><strong class="font-semibold">IP Close-Out:</strong> Closed ONLY when <strong class="font-semibold text-red-700">ALL</strong> associated IAs (Eng, Proc, Const, Comm phases) under that IP are closed.</li>
+                             <li><strong class="font-semibold">Final Deliverables:</strong>
+                                 <ul class="list-['-_'] list-inside ml-4">
+                                     <li>Contractor submits <strong class="font-semibold">Final Interface Dossier</strong>.</li>
+                                     <li>ADNOC PIL prepares <strong class="font-semibold">Interface Close-out Report</strong> (performance, lessons learned).</li>
+                                 </ul>
+                             </li>
+                         </ul>
+                           <p class="mt-3 text-xs text-gray-500">Source: AGPM-GDL-308A, LZ LTDP-1 IMP</p>
+                     </div>
+                </div>
+            </div>
+        </section>
+
+        
+        <section id="slide-43" class="slide">
+             <h2 class="text-3xl font-bold text-indigo-900 mb-6 slide-header">Topic 5: Knowledge Check</h2>
+            <div class="slide-content-wrapper bg-white p-8 rounded-lg shadow-lg">
+                <h3 class="text-xl font-semibold text-gray-800 mb-4">Question 1 of 1:</h3>
+                <p class="text-lg text-gray-700 mb-6">According to the mandatory LZ LTDP-1 IA workflow, what critical step must happen <strong class="font-semibold text-red-700">before</strong> the Requester formally issues an IA to the Supplier?</p>
+                <div class="quiz-container space-y-3">
+                    <button class="quiz-option w-full text-left p-4 rounded-lg border-2 border-gray-200 bg-gray-50 hover:bg-indigo-100" data-correct="false">
+                        A) The Supplier must pre-approve the request verbally.
+                    </button>
+                    <button class="quiz-option w-full text-left p-4 rounded-lg border-2 border-gray-200 bg-gray-50 hover:bg-indigo-100" data-correct="true">
+                        B) The COMPANY (ADNOC PIL / Interface focal point) must review and endorse the IA.
+                    </button>
+                    <button class="quiz-option w-full text-left p-4 rounded-lg border-2 border-gray-200 bg-gray-50 hover:bg-indigo-100" data-correct="false">
+                        C) The Requester's Project Manager must sign the IA.
+                    </button>
+                    <button class="quiz-option w-full text-left p-4 rounded-lg border-2 border-gray-200 bg-gray-50 hover:bg-indigo-100" data-correct="false">
+                        D) The Interface Register must be updated with a "Pending" status.
+                    </button>
+                    <div class="quiz-feedback mt-6 text-lg font-semibold"></div>
+                </div>
+            </div>
+        </section>
+
+         
+        <section id="slide-44" class="slide flex flex-col justify-center items-center text-center p-4 bg-gradient-to-br from-blue-100 to-purple-100">
+             <div class="bg-white bg-opacity-90 backdrop-blur-md p-10 md:p-16 rounded-2xl shadow-xl max-w-2xl w-full border border-gray-200">
+                 <svg class="w-16 h-16 text-blue-600 mx-auto mb-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 11.5a8.38 8.38 0 01-.9 3.8 8.5 8.5 0 01-7.6 4.7 8.38 8.38 0 01-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 01-.9-3.8 8.5 8.5 0 014.7-7.6 8.38 8.38 0 013.8-.9h.5a8.48 8.48 0 018 8v.5z"></path></svg>
+                <h2 class="text-3xl md:text-4xl font-bold text-blue-800">Break Time</h2>
+                <p class="mt-4 text-xl text-gray-700">Let's take another short break (approx. 15 minutes).</p>
+                <p class="mt-2 text-lg text-gray-600">We will resume with Topic 6: Key Tools.</p>
+            </div>
+        </section>
+
+
+        
+        <section id="slide-45" class="slide">
+             <h2 class="text-3xl font-bold text-indigo-900 mb-6 slide-header">Topic 6: Key Tools & Deliverables</h2>
+            <div class="slide-content-wrapper bg-white p-8 rounded-lg shadow-lg">
+                <h3 class="text-2xl font-semibold text-indigo-800 mb-4">Tool 1: Interface Management Plan (IMP)</h3>
+                <div class="flex flex-col md:flex-row gap-6 items-center">
+                    <div class="text-indigo-600 flex-shrink-0">
+                        
+                        <svg class="w-24 h-24" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"></path></svg>
+                    </div>
+                    <div class="flex-1">
+                        <p class="text-2xl font-semibold text-gray-700">The Project <strong class="text-indigo-900">"Rulebook"</strong></p>
+                        <p class="text-lg text-gray-600 mt-2">Defines <strong class="font-semibold">HOW</strong> interfaces will be managed.</p>
+                         <p class="text-sm text-gray-500 mt-2">Includes: Process, Roles & Responsibilities, Numbering, Meeting Schedule, Reporting, Conflict Resolution, Change Control.</p>
+                         <p class="text-sm font-semibold text-red-700 mt-2">Mandatory deliverable in DEFINE stage, included in contract. Contractor must submit their first version within <strong class="font-bold">30 days</strong> of contract award.</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        
+        <section id="slide-46" class="slide">
+             <h2 class="text-3xl font-bold text-indigo-900 mb-6 slide-header">Topic 6: Key Tools & Deliverables</h2>
+            <div class="slide-content-wrapper bg-white p-8 rounded-lg shadow-lg">
+                <h3 class="text-2xl font-semibold text-indigo-800 mb-4">Tool 2: The Interface Register</h3>
+                <div class="flex flex-col md:flex-row gap-6 items-center">
+                     <div class="flex-1">
+                         <p class="text-2xl font-semibold text-gray-700">The <strong class="text-indigo-900">"Master Log"</strong> / Single Source of Truth</p>
+                        <p class="text-lg text-gray-600 mt-2">Tracks <strong class="font-semibold">EVERY</strong> interface (IP, IA, IQ/IR).</p>
+                         <p class="text-sm text-gray-500 mt-2">Key Info: Number, Description, Criticality, Category, Parties, Need Date, Forecast Date, <strong class="font-semibold text-green-700">Status</strong>.</p>
+                         <p class="text-sm font-semibold text-red-700 mt-2">Lives within the IMS; must be kept continuously updated. First issue by Contractor due within <strong class="font-bold">30 days</strong>.</p>
+                         <p class="text-xs text-gray-500 mt-1">Template: AGPM-TMP-308A</p>
+                    </div>
+                    <div class="text-indigo-600 flex-shrink-0 order-first md:order-last"> 
+                        
+                        <svg class="w-24 h-24" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 17v-2m3 2v-4m3 4v-6m2 10H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"></path></svg>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        
+        <section id="slide-47" class="slide">
+             <h2 class="text-3xl font-bold text-indigo-900 mb-6 slide-header">Topic 6: Key Tools & Deliverables</h2>
+            <div class="slide-content-wrapper bg-white p-8 rounded-lg shadow-lg">
+                <h3 class="text-2xl font-semibold text-indigo-800 mb-4">Tool 3: Interface Management System (IMS)</h3>
+                <div class="flex flex-col md:flex-row gap-6 items-center">
+                    <div class="text-indigo-600 flex-shrink-0">
+                        
+                        <svg class="w-24 h-24" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9.75 17L9 20l-1 1h8l-1-1-.75-3M3 13h18M5 17h14a2 2 0 002-2V5a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"></path></svg>
+                    </div>
+                    <div class="flex-1">
+                        <p class="text-2xl font-semibold text-gray-700">The Dedicated <strong class="text-indigo-900">Software Platform</strong></p>
+                         <p class="text-lg text-gray-600 mt-2">The web-based tool used by <strong class="font-semibold">all parties</strong> to manage IAs & IQs.</p>
+                         <p class="text-sm text-gray-500 mt-2">Features: Logging, Document Attachment, Workflow Management, Status Tracking, Reporting.</p>
+                        
+                        <p class="text-lg font-semibold text-gray-800 mt-4">LZ LTDP-1 Project IMS:</p>
+                        <div class="p-4 bg-indigo-100 rounded-lg border-2 border-indigo-400 text-center">
+                             <p class="text-lg text-gray-700">The approved tool is:</p>
+                            <p class="text-3xl font-bold text-indigo-800 my-2">Wrench</p>
+                             <p class="text-sm text-gray-600">(Wrench is the <strong class="font-semibold">PIMS</strong> mentioned in the Interface Requirements doc)</p>
+                        </div>
+                        <span class="block mt-4 text-sm font-medium text-gray-500">Source: LZ LTDP-1 IMP & Interface Requirements PDF</span>
+                    </div>
+                </div>
+            </div>
+        </section>
+        
+        
+        <section id="slide-48" class="slide">
+             <h2 class="text-3xl font-bold text-indigo-900 mb-6 slide-header">Topic 6: Knowledge Check</h2>
+            <div class="slide-content-wrapper bg-white p-8 rounded-lg shadow-lg">
+                <h3 class="text-xl font-semibold text-gray-800 mb-4">Question 1 of 1:</h3>
+                <p class="text-lg text-gray-700 mb-6">Which key Interface Management document serves as the project's "Rulebook," defining the processes, roles, numbering systems, and conflict resolution procedures?</p>
+                <div class="quiz-container space-y-3">
+                    <button class="quiz-option w-full text-left p-4 rounded-lg border-2 border-gray-200 bg-gray-50 hover:bg-indigo-100" data-correct="true">
+                        A) Interface Management Plan (IMP)
+                    </button>
+                    <button class="quiz-option w-full text-left p-4 rounded-lg border-2 border-gray-200 bg-gray-50 hover:bg-indigo-100" data-correct="false">
+                        B) Interface Register
+                    </button>
+                    <button class="quiz-option w-full text-left p-4 rounded-lg border-2 border-gray-200 bg-gray-50 hover:bg-indigo-100" data-correct="false">
+                        C) Interface Management System (IMS) / Wrench
+                    </button>
+                    <button class="quiz-option w-full text-left p-4 rounded-lg border-2 border-gray-200 bg-gray-50 hover:bg-indigo-100" data-correct="false">
+                        D) Interface Agreement (IA)
+                    </button>
+                    <div class="quiz-feedback mt-6 text-lg font-semibold"></div>
+                </div>
+            </div>
+        </section>
+
+        
+         <section id="slide-49" class="slide">
+             <h2 class="text-3xl font-bold text-indigo-900 mb-6 slide-header">Course Summary: Key Takeaways</h2>
+            <div class="slide-content-wrapper bg-white p-8 rounded-lg shadow-lg">
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                    
+                    <div class="p-4 bg-sky-50 rounded border border-sky-200">
+                         <h3 class="text-xl font-semibold text-sky-800 mb-3">Session 1: Foundations</h3>
+                        <ul class="list-disc list-inside space-y-1 text-sm text-gray-700">
+                             <li>IM reduces cost growth risk significantly (18% -> 4%).</li>
+                             <li>Real-world cases (BER, T5) prove these stakes are real.</li>
+                             <li>Interfaces = All connection points (Hard/Soft, Ext/Int).</li>
+                             <li>Framework = ADNOC Docs + 5-Level Hierarchy (Party->Pkg->IP->IA->IQ).</li>
+                             <li>Key Roles = PIL (ADNOC) & Interface Mgr (Contractor).</li>
+                        </ul>
+                    </div>
+                     
+                    <div class="p-4 bg-indigo-50 rounded border border-indigo-200">
+                        <h3 class="text-xl font-semibold text-indigo-800 mb-3">Session 2: Process in Action</h3>
+                        <ul class="list-disc list-inside space-y-1 text-sm text-gray-700">
+                            <li>IM spans all GVAP stages; DEFINE is critical for contracts.</li>
+                             <li>Use IA for agreements, IQ/IR for questions (follow LZ workflow).</li>
+                             <li>Handle issues via Recovery Plans & formal MOC process.</li>
+                            <li>Tools = IMP (Rules), Register (Log), Wrench PIMS (Software).</li>
+                         </ul>
+                    </div>
+                </div>
+                 <p class="mt-8 text-lg font-semibold text-center text-gray-800">Effective Interface Management requires understanding the <strong class="text-indigo-700">Process</strong>, knowing the <strong class="text-indigo-700">Roles</strong>, using the <strong class="text-indigo-700">Tools</strong> consistently, and proactive <strong class="text-indigo-700">Communication</strong>.</p>
+            </div>
+        </section>
+
+         
+        <section id="slide-50" class="slide flex flex-col justify-center items-center text-center p-4 bg-gradient-to-br from-teal-100 to-cyan-100">
+            <div class="bg-white bg-opacity-90 backdrop-blur-md p-10 md:p-16 rounded-2xl shadow-xl max-w-2xl w-full border border-gray-200">
+                <svg class="w-16 h-16 text-teal-600 mx-auto mb-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8.228 9c.549-1.165 2.03-2 3.772-2 2.21 0 4 1.343 4 3 0 1.4-1.278 2.575-3.006 2.907-.542.104-.994.54-.994 1.093m0 3h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
+                <h2 class="text-3xl md:text-5xl font-bold text-teal-800">Questions?</h2>
+                <p class="mt-6 text-xl text-gray-700">Open discussion and Q&A session.</p>
+            </div>
+        </section>
+
+
+        
+        <section id="slide-51" class="slide flex flex-col justify-center items-center text-center p-4 bg-gradient-to-br from-sky-100 to-indigo-100">
+            <div class="bg-white bg-opacity-90 backdrop-blur-md p-10 md:p-16 rounded-2xl shadow-xl max-w-3xl w-full border border-gray-200">
+                 <div class="w-16 h-16 bg-sky-700 rounded-full flex items-center justify-center flex-shrink-0 mx-auto mb-6">
+                    <svg class="w-10 h-10 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19.428 15.428a8 8 0 11-14.856 0M12 21a8 8 0 100-16 8 8 0 000 16z"></path></svg>
+                </div>
+                <h2 class="text-4xl md:text-5xl font-extrabold text-sky-900">Thank You</h2>
+                 <p class="mt-6 text-xl md:text-2xl text-gray-700">Your commitment to mastering Interface Management is crucial for the success of the Lower Zakum LTDP-1 Project.</p>
+                 <p class="mt-4 text-lg text-gray-600">Apply these principles diligently in your daily work.</p>
+            </div>
+        </section>
+
+
+    </main>
+
+    
+    <footer class="bg-white shadow-inner p-4 z-10 flex-shrink-0">
+        <div class="max-w-6xl mx-auto flex justify-between items-center">
+            <button id="prev-btn" class="bg-sky-700 text-white font-bold py-2 px-6 rounded-lg shadow hover:bg-sky-800 transition-colors disabled:opacity-50 disabled:cursor-not-allowed">
+                Previous
+            </button>
+            <div class="flex-1 mx-4">
+                <div class="w-full bg-gray-200 rounded-full h-2.5">
+                    
+                    <div id="progress-bar" class="bg-sky-600 h-2.5 rounded-full transition-all duration-300 ease-out" style="width: 0%;"></div>
+                </div>
+            </div>
+            <button id="next-btn" class="bg-sky-700 text-white font-bold py-2 px-6 rounded-lg shadow hover:bg-sky-800 transition-colors disabled:opacity-50 disabled:cursor-not-allowed">
+                Next
+            </button>
+        </div>
+    </footer>
+    
+    
+    
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            
+            let currentSlideIndex = 0;
+            const slides = document.querySelectorAll('.slide');
+            const totalSlides = 52; 
+
+
+            const prevButton = document.getElementById('prev-btn');
+            const nextButton = document.getElementById('next-btn');
+            const slideCounter = document.getElementById('slide-counter');
+            const progressBar = document.getElementById('progress-bar');
+
+
+             const flowchartSteps = document.querySelectorAll('.flowchart-step');
+             const flowchartDescription = document.getElementById('flowchart-description');
+             const flowchartDescriptions = {
+                 'flow-step-1': '<strong>Identify:</strong> Proactively identify potential interfaces (physical, technical, organizational) early in the project lifecycle through reviews, workshops, and stakeholder analysis. Anyone can identify an interface.',
+                 'flow-step-2': '<strong>Record & Plan:</strong> Formally log identified interfaces in the Interface Register (within the IMS). Define the Interface Point (IP), assign Lead/Support parties, and initiate Interface Agreements (IAs) to plan deliverables and schedules.',
+                 'flow-step-3': '<strong>Execute & Control:</strong> Manage the exchange of information via IAs and Interface Queries (IQs) using the IMS. Hold regular meetings, monitor progress against agreed dates, manage changes, address non-performance with Recovery Plans, and escalate issues as needed.',
+                 'flow-step-4': '<strong>Close-Out:</strong> Formally close IAs when deliverables are confirmed complete by the receiving party. Close IPs when all associated IAs are complete. Compile final documentation (Interface Dossier, Close-Out Report).'
+             };
+
+            
+            function showSlide(index) {
+                if (index < 0 || index >= totalSlides || !slides[index] || !slides[currentSlideIndex]) {
+                    
+                    
+                    if (totalSlides === 0) {
+                         console.error("Slide Navigation Error: No slides found. Check for '.slide' class elements in HTML.");
+                         return;
+                    }
+                    console.error("Slide Navigation Error: Invalid index or slide element not found.", { index, currentSlideIndex, totalSlides });
+                    return;
+                }
+
+                slides[currentSlideIndex].classList.remove('slide-visible');
+                slides[currentSlideIndex].classList.add('slide-hidden');
+
+                slides[index].classList.remove('slide-hidden');
+                slides[index].classList.add('slide-visible');
+
+                currentSlideIndex = index;
+                updateNavigation();
+
+
+                 const newSlideContentWrapper = slides[currentSlideIndex].querySelector('.slide-content-wrapper');
+                 if (newSlideContentWrapper) {
+                    newSlideContentWrapper.scrollTop = 0;
+                 } else {
+
+                     const mainContainer = document.getElementById('slide-container');
+                     if (mainContainer) mainContainer.scrollTop = 0;
+                 }
+
+                // Reset interactive slides when they become visible
+                if (index >= 18 && index <= 22) {
+                    resetInteractiveSlide(index);
+                }
+            }
+            
+            function updateNavigation() {
+
+                 if (slideCounter) slideCounter.textContent = `Slide ${currentSlideIndex + 1} / ${totalSlides}`;
+                 if (progressBar) {
+                    const progressPercentage = totalSlides > 0 ? ((currentSlideIndex + 1) / totalSlides) * 100 : 0;
+                    progressBar.style.width = `${progressPercentage}%`;
+                 }
+
+                 if (prevButton) prevButton.disabled = (currentSlideIndex === 0);
+                 if (nextButton) nextButton.disabled = (currentSlideIndex === totalSlides - 1);
+            }
+            
+            if (prevButton) prevButton.addEventListener('click', () => showSlide(currentSlideIndex - 1));
+            if (nextButton) nextButton.addEventListener('click', () => showSlide(currentSlideIndex + 1));
+            
+            const quizContainers = document.querySelectorAll('.quiz-container');
+            quizContainers.forEach(container => {
+                const options = container.querySelectorAll('.quiz-option');
+                const feedback = container.querySelector('.quiz-feedback');
+                const clarification = container.querySelector('.clarification');
+
+                if (!options.length || !feedback) return;
+
+                
+                let slideForObserver = null;
+                if (options.length > 0) {
+                    slideForObserver = options[0].closest('.slide');
+                }
+                
+                if (slideForObserver) {
+                     const observer = new IntersectionObserver((entries) => {
+                         entries.forEach(entry => {
+                             if (entry.isIntersecting && entry.target === slideForObserver) {
+                                 
+                                 
+                                 let isAnswered = false;
+                                 options.forEach(opt => {
+                                     if (opt.classList.contains('correct') || opt.classList.contains('incorrect')) {
+                                         isAnswered = true;
+                                     }
+                                 });
+
+                                 
+                                 if (isAnswered) {
+                                     options.forEach(opt => {
+                                         opt.disabled = false;
+                                         opt.classList.remove('correct', 'incorrect');
+                                         
+                                         
+                                         if (slideForObserver.id.includes('slide-2') || slideForObserver.id.includes('slide-3')) { 
+                                            opt.classList.add('hover:bg-indigo-100');
+                                         } else {
+                                            opt.classList.add('hover:bg-sky-100');
+                                         }
+                                     });
+                                     feedback.textContent = '';
+                                     feedback.className = 'quiz-feedback mt-6 text-lg font-semibold';
+                                      if (clarification) clarification.classList.add('slide-hidden');
+                                 }
+                             }
+                         });
+                     }, { threshold: 0.1 });
+                     observer.observe(slideForObserver);
+                 }
+
+
+                options.forEach(option => {
+                    option.addEventListener('click', () => {
+                        
+                         let alreadyAnswered = false;
+                         options.forEach(opt => {
+                             if (opt.disabled) {
+                                 alreadyAnswered = true;
+                             }
+                         });
+                         if (alreadyAnswered) return;
+
+
+                        options.forEach(opt => {
+                             opt.disabled = true;
+                             
+                             opt.classList.remove('hover:bg-indigo-100', 'hover:bg-sky-100');
+                        });
+
+                        const isCorrect = option.getAttribute('data-correct') === 'true';
+                        feedback.textContent = '';
+                        feedback.className = 'quiz-feedback mt-6 text-lg font-semibold';
+
+                        if (isCorrect) {
+                            option.classList.add('correct');
+                            feedback.textContent = 'Correct! Great job.';
+                            feedback.classList.add('text-green-600');
+                        } else {
+                            option.classList.add('incorrect');
+                            feedback.textContent = 'Incorrect. Please review the relevant material.';
+                            feedback.classList.add('text-red-600');
+
+                            const correctOption = container.querySelector('.quiz-option[data-correct="true"]');
+                            if (correctOption) correctOption.classList.add('correct');
+                        }
+
+                         if (clarification) {
+                             clarification.classList.remove('slide-hidden');
+                         }
+                    });
+                });
+            });
+
+            
+            
+            if (flowchartSteps && flowchartDescription) {
+                 flowchartSteps.forEach(step => {
+                     step.addEventListener('click', () => {
+
+                         flowchartSteps.forEach(s => s.classList.remove('active'));
+
+                         step.classList.add('active');
+
+                         const descriptionHtml = flowchartDescriptions[step.id];
+                         if (descriptionHtml) {
+                             flowchartDescription.innerHTML = descriptionHtml;
+                         } else {
+                             flowchartDescription.innerHTML = '<p class="text-indigo-800 font-medium text-center">Click a step above to see the description.</p>';
+                         }
+                     });
+                 });
+             }
+
+            
+            // --- NEW INTERACTIVE SLIDE LOGIC ---
+
+            const interactiveSlidesInfo = {
+                18: {
+                    containerId: 'anim-container-18',
+                    descBoxId: 'desc-box-18',
+                    btnClashId: 'btn-clash-18',
+                    btnSolutionId: 'btn-solution-18',
+                    clashText: 'CLASH: The flanges are physically misaligned in position and elevation. They cannot be bolted together, causing a complete work stoppage.',
+                    solutionText: 'SOLUTION: A clear Interface Agreement (IA) defines the exact 3D coordinates (Easting, Northing, Elevation) for the battery limit, ensuring both flanges align perfectly.'
+                },
+                19: {
+                    containerId: 'anim-container-19',
+                    descBoxId: 'desc-box-19',
+                    btnClashId: 'btn-clash-19',
+                    btnSolutionId: 'btn-solution-19',
+                    clashText: 'CLASH: The flanges align, but the technical specs mismatch (ASME 150# vs. ASME 300#). This is a major safety risk and cannot be connected.',
+                    solutionText: 'SOLUTION: The IA defines all technical specs (e.g., ASME 150#, RF, SS316L), ensuring both flanges are fully compatible.'
+                },
+                20: {
+                    containerId: 'anim-container-20',
+                    descBoxId: 'desc-box-20',
+                    btnClashId: 'btn-clash-20',
+                    btnSolutionId: 'btn-solution-20',
+                    clashText: 'CLASH: The cable is routed too shallow, clashing with the road surface. It will be damaged by traffic and prevents road completion.',
+                    solutionText: 'SOLUTION: The IA for the "Road Crossing" IP defines the correct burial depth (e.g., 1.2m) and protection (e.g., concrete encasement) to pass safely under the road.'
+                },
+                21: {
+                    containerId: 'anim-container-21',
+                    descBoxId: 'desc-box-21',
+                    btnClashId: 'btn-clash-21',
+                    btnSolutionId: 'btn-solution-21',
+                    clashText: 'CLASH: Pkg 5 road is at Final Grade Elevation +2.50m, but the adjoining Pkg 3 road is at +2.20m. A 30cm drop-off exists.',
+                    solutionText: 'SOLUTION: A common Site Master Plan and IA ensures both parties build to the same agreed-upon Final Grade Elevation (+2.50m), ensuring a smooth transition.'
+                },
+                22: {
+                    containerId: 'anim-container-22',
+                    descBoxId: 'desc-box-22',
+                    btnClashId: 'btn-clash-22',
+                    btnSolutionId: 'btn-solution-22',
+                    clashText: 'CLASH: Pkg 4\'s new pipe is designed at an elevation that clashes directly with Pkg 5\'s existing pipe rack beam. It cannot be installed.',
+                    solutionText: 'SOLUTION: An IA for "Pipe Rack Space Allocation" was agreed, reserving the correct elevation (EL: +X.Xm) for Pkg 4\'s pipe, avoiding all clashes.'
+                }
+            };
+
+            function setupInteractiveSlide(slideNum) {
+                const info = interactiveSlidesInfo[slideNum];
+                if (!info) return;
+
+                const container = document.getElementById(info.containerId);
+                const descBox = document.getElementById(info.descBoxId);
+                const btnClash = document.getElementById(info.btnClashId);
+                const btnSolution = document.getElementById(info.btnSolutionId);
+
+                if (!container || !descBox || !btnClash || !btnSolution) return;
+
+                btnClash.addEventListener('click', () => {
+                    container.classList.remove('solution-state');
+                    descBox.textContent = info.clashText;
+                    descBox.classList.remove('bg-green-50', 'border-green-300', 'text-green-800');
+                    descBox.classList.add('bg-red-50', 'border-red-300', 'text-red-800');
+                });
+
+                btnSolution.addEventListener('click', () => {
+                    container.classList.add('solution-state');
+                    descBox.textContent = info.solutionText;
+                    descBox.classList.remove('bg-red-50', 'border-red-300', 'text-red-800');
+                    descBox.classList.add('bg-green-50', 'border-green-300', 'text-green-800');
+                });
+            }
+
+            function resetInteractiveSlide(slideNum) {
+                 const info = interactiveSlidesInfo[slideNum];
+                if (!info) return;
+
+                const container = document.getElementById(info.containerId);
+                const descBox = document.getElementById(info.descBoxId);
+
+                if (container) container.classList.remove('solution-state');
+                if (descBox) {
+                    descBox.textContent = 'Click a button to see the scenario.';
+                    descBox.classList.remove('bg-green-50', 'border-green-300', 'text-green-800');
+                    descBox.classList.remove('bg-red-50', 'border-red-300', 'text-red-800');
+                    descBox.classList.add('bg-gray-50', 'border-gray-300', 'text-gray-700');
+                }
+            }
+
+            // Setup all interactive slides
+            for (let i = 18; i <= 22; i++) {
+                setupInteractiveSlide(i);
+            }
+            
+            if (totalSlides > 0) {
+                showSlide(currentSlideIndex);
+            } else {
+                console.error("Initialization Error: No slides found on DOMContentLoaded. Check HTML structure.");
+                
+                 const container = document.getElementById('slide-container');
+                 if (container) {
+                     container.innerHTML = `<div class="p-8 text-center text-red-600 font-semibold">Error: Could not load presentation slides. Please check the HTML file content.</div>`;
+                 }
+                 
+                 if (prevButton) prevButton.disabled = true;
+                 if (nextButton) nextButton.disabled = true;
+                 if (slideCounter) slideCounter.textContent = 'Error';
+            }
+           if (totalSlides > 0) {
+                showSlide(currentSlideIndex);
+            } else {
+                console.error("Initialization Error: No slides found on DOMContentLoaded. Check HTML structure.");
+                
+                 const container = document.getElementById('slide-container');
+                 if (container) {
+                     container.innerHTML = `<div class="p-8 text-center text-red-600 font-semibold">Error: Could not load presentation slides. Please check the HTML file content.</div>`;
+                 }
+                 
+                 if (prevButton) prevButton.disabled = true;
+                 if (nextButton) nextButton.disabled = true;
+                 if (slideCounter) slideCounter.textContent = 'Error';
+            }
+
+            // Keyboard navigation
+            document.addEventListener('keydown', (e) => {
+                if (e.key === 'ArrowLeft') {
+                    if (currentSlideIndex > 0) showSlide(currentSlideIndex - 1);
+                } else if (e.key === 'ArrowRight') {
+                    if (currentSlideIndex < totalSlides - 1) showSlide(currentSlideIndex + 1);
+                }
+            });
+        });
+    </script>
+</body>
+</html>
